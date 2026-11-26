@@ -1,0 +1,83 @@
+// using Unity.Cinemachine;
+using UnityEngine;
+
+public class PlayerAimState : MonoBehaviour
+{
+    // cinemachine xaxis y yaxis
+    [SerializeField] Transform camFollowPos;
+    [SerializeField] float mouseRotSpd = 1f; // SENSITIVIDAD
+    [SerializeField] bool yRotInvert = true;
+    [SerializeField] float yRotMult = 0.8f;
+    [SerializeField] float yCamRotationLimitMin = -45f;
+    [SerializeField] float yCamRotationLimitMax = 45f;
+
+    public float xRotation;
+    float yCamRotation;
+    
+    public Transform AimPos;
+    [SerializeField] float aimSmoothSpd = 0.3f;
+    [SerializeField] LayerMask aimCheckMask;
+    [SerializeField] float AimCheckMaxDistance = 200f;
+    
+    void Update()
+    {
+        Vector2 ScreenCenter = new Vector2(
+            Screen.width /2, Screen.height/2);
+        
+        xRotation += GameInputHandler.MouseAxis.x *mouseRotSpd;
+        yCamRotation += GameInputHandler.MouseAxis.y *mouseRotSpd *yRotMult;
+        yCamRotation = Mathf.Clamp(yCamRotation, yCamRotationLimitMin, yCamRotationLimitMax);
+        
+        Ray aimRayCheck = Camera.main.ScreenPointToRay(ScreenCenter);
+        Vector3 _aimtopos = Physics.Raycast(aimRayCheck, out RaycastHit _hit, AimCheckMaxDistance, aimCheckMask) ? 
+            _hit.point : aimRayCheck.GetPoint(AimCheckMaxDistance);
+        
+        AimPos.position = Vector3.Lerp(AimPos.position, _aimtopos, aimSmoothSpd *60 *Time.deltaTime);
+    }
+
+    void OnDrawGizmos()
+    {
+        float _r = 0.5f;
+        float _xr = -(xRotation -90f);
+        float _yr = yCamRotation;
+        float _d = Mathf.Deg2Rad;
+        
+        Vector3 _normray = new Vector3(
+            Mathf.Cos(_xr *_d), 
+            Mathf.Sin(_yr *_d), 
+            Mathf.Sin(_xr *_d)).normalized;
+        
+        Gizmos.color = Color.gray;
+        Gizmos.DrawWireSphere(transform.position, _r);
+        
+        Vector2 ScreenCenter = new Vector2(
+            Screen.width /2, Screen.height/2);
+        Ray aimRayCheck = Camera.main.ScreenPointToRay(ScreenCenter);
+        Gizmos.DrawRay(aimRayCheck);
+        Gizmos.DrawWireSphere(AimPos.position, 0.2f);
+        
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawRay(transform.position, _normray *_r *2f);
+    }
+
+    void LateUpdate()
+    {
+        if (camFollowPos != null)
+        {
+            // Apply rotations
+            camFollowPos.localEulerAngles = new Vector3(
+                yCamRotation *(yRotInvert ? -1 : 1), 
+                camFollowPos.localEulerAngles.y, 
+                camFollowPos.localEulerAngles.z
+                );
+            
+            // SET GENERAL ROTATION TO XROT
+            transform.eulerAngles = new Vector3(
+                transform.eulerAngles.x, 
+                xRotation, 
+                transform.eulerAngles.z
+                );
+        }
+    }
+
+}
