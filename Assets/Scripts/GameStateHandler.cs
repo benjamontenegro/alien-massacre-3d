@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 public class GameStateHandler : MonoBehaviour
 {
     public static GameObject PlayerCurrent;
+    public static bool PlayerExists;
     public float GameTime;
 
     void Start()
@@ -17,6 +18,7 @@ public class GameStateHandler : MonoBehaviour
     void Update()
     {
         GameTime += Time.deltaTime;
+        PlayerExists = GetPlayerInScene() != null;
         
         if (Keyboard.current.rKey.wasPressedThisFrame)
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);

@@ -27,6 +27,10 @@ public class PlayerController : MonoBehaviour
 
     CharacterController _controller;
     [SerializeField] Animator _animator;
+    
+    float PlayerHp;
+    public float GetPlayerHp() => PlayerHp;
+    float PlayerMaxHp = 100f;
 
     void Awake()
     {
@@ -34,6 +38,8 @@ public class PlayerController : MonoBehaviour
         _weaponController = GetComponent<WeaponController>();
         if (_animator == null)
             _animator = GetComponent<Animator>();
+            
+        PlayerHp = PlayerMaxHp;
     }
 
     void Update()

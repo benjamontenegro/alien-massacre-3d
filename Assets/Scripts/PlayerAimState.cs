@@ -1,4 +1,6 @@
 // using Unity.Cinemachine;
+// using System.Numerics;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -23,13 +25,16 @@ public class PlayerAimState : MonoBehaviour
     Vector3 aimDir;
     public Vector3 GetAimingDirection() => aimDir.normalized;
     
+    [SerializeField] RectTransform leftScreenMoveRect;
+    [SerializeField] RectTransform RightScreenMoveRect;
+    
     void Update()
     {
         Vector2 MousePos = Mouse.current.position.ReadValue();
-        
         Vector2 ScreenCenter = new Vector2(
             Screen.width /2, Screen.height/2);
         
+        RotateScreenWithMousePos(MousePos);
         // xRotation += GameInputHandler.MouseAxis.x *mouseRotSpd;
         // yCamRotation += GameInputHandler.MouseAxis.y *mouseRotSpd *yRotMult;
         // yCamRotation = Mathf.Clamp(yCamRotation, yCamRotationLimitMin, yCamRotationLimitMax);
@@ -88,6 +93,30 @@ public class PlayerAimState : MonoBehaviour
                 transform.eulerAngles.z
                 );
         }
+    }
+    
+    #region METODOS
+    #endregion
+    
+    void RotateScreenWithMousePos(Vector2 pos)
+    {
+        float leftMoving = RectTransformUtility.RectangleContainsScreenPoint(
+            leftScreenMoveRect, pos, Camera.main) ? 1f : 0f;
+        float rightMoving = RectTransformUtility.RectangleContainsScreenPoint(
+            RightScreenMoveRect, pos, Camera.main) ? 1f : 0f;
+        
+        float screenMoveX = -leftMoving +rightMoving;
+        // Debug.Log($"{screenMoveX} {leftMoving} {rightMoving}");
+        
+        // Handles.Label(transform.position, 
+        // $"screenMoveX {screenMoveX}"
+        // + $"\n leftMoving {leftMoving}"
+        // + $"\n rightMoving {rightMoving}"
+        // );
+        
+        xRotation += screenMoveX *mouseRotSpd;
+        // yCamRotation += GameInputHandler.MouseAxis.y *mouseRotSpd *yRotMult;
+        // yCamRotation = Mathf.Clamp(yCamRotation, yCamRotationLimitMin, yCamRotationLimitMax);
     }
 
 }
