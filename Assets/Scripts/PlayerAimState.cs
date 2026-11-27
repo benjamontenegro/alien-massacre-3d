@@ -11,9 +11,9 @@ public class PlayerAimState : MonoBehaviour
     [SerializeField] Transform camFollowPosOffsetted;
     [SerializeField] float mouseRotSpd = 1f; // SENSITIVIDAD
     [SerializeField] bool yRotInvert = true;
-    [SerializeField] float yRotMult = 0.8f;
-    [SerializeField] float yCamRotationLimitMin = -45f;
-    [SerializeField] float yCamRotationLimitMax = 45f;
+    // [SerializeField] float yRotMult = 0.8f;
+    // [SerializeField] float yCamRotationLimitMin = -45f;
+    // [SerializeField] float yCamRotationLimitMax = 45f;
 
     public float xRotation;
     float xRotationFinalSpd;

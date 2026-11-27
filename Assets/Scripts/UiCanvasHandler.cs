@@ -16,7 +16,7 @@ public class UiCanvasHandler : MonoBehaviour
     
     void Start()
     {
-        Debug.Log($"PLAYER IS DETECTED? {GameStateHandler.PlayerExists}");
+        // Debug.Log($"PLAYER IS DETECTED? {GameStateHandler.PlayerExists}");
         
         if (GameStateHandler.PlayerExists)
             GameStateHandler.PlayerCurrent.TryGetComponent(out Player);
@@ -40,12 +40,18 @@ public class UiCanvasHandler : MonoBehaviour
     
     void HandleUiHp()
     {
-        if (Player != null)
-            UiHp.text = $"{Player.GetPlayerHp()}%";
-        
+        string _uitext = "";
         if (!GameStateHandler.PlayerExists)
         {
             UiPlayerIcon.material = IconPlayerDead;
+            _uitext = "RIP";
         }
+        
+        if (Player != null)
+        {
+            _uitext = $"{Player.GetPlayerHp()}";
+        }
+        
+        UiHp.text = _uitext;
     }
 }
