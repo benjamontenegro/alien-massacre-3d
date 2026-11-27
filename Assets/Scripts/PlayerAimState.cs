@@ -16,9 +16,11 @@ public class PlayerAimState : MonoBehaviour
     [SerializeField] float yCamRotationLimitMax = 45f;
 
     public float xRotation;
+    float xRotationFinalSpd;
     public float xPointOffset;
     public float xPointOffsetFactor = 0.2f;
     public float xPointOffsetAmt = 1.5f;
+    
     float yCamRotation;
     
     public Transform AimStartPos;
@@ -43,13 +45,19 @@ public class PlayerAimState : MonoBehaviour
         xPointOffset = Mathf.Lerp(xPointOffset, 
             (ScreenCenter.x -MousePos.x) /Screen.width,
             xPointOffsetFactor);
+        bool _isLookAxisOn = KeyLookAxis == 0;
         
-        RotateScreenWithMousePos(MousePos);
-        xRotation += KeyLookAxis *mouseRotSpd;
+        if (_isLookAxisOn) 
+            RotateScreenWithMousePos(MousePos);
+        else
+            xRotationFinalSpd = KeyLookAxis;
+            
+        xRotation += xRotationFinalSpd *mouseRotSpd;
         // yCamRotation += GameInputHandler.MouseAxis.y *mouseRotSpd *yRotMult;
         // yCamRotation = Mathf.Clamp(yCamRotation, yCamRotationLimitMin, yCamRotationLimitMax);
         
         // Ray aimRayCheck = Camera.main.ScreenPointToRay(ScreenCenter);
+        
         Ray aimRayCheck = Camera.main.ScreenPointToRay(MousePos);
         Vector3 _aimtopos = Physics.Raycast(aimRayCheck, out RaycastHit 
         _hit, AimCheckMaxDistance, aimCheckMask) ? 
@@ -62,27 +70,27 @@ public class PlayerAimState : MonoBehaviour
 
     void OnDrawGizmos()
     {
-        float _r = 0.5f;
-        float _xr = -(xRotation -90f);
-        float _yr = yCamRotation;
-        float _d = Mathf.Deg2Rad;
+        // float _r = 0.5f;
+        // // float _xr = -(xRotation -90f);
+        // // float _yr = yCamRotation;
+        // // float _d = Mathf.Deg2Rad;
         
-        Vector3 _normray = new Vector3(
-            Mathf.Cos(_xr *_d), 
-            Mathf.Sin(_yr *_d), 
-            Mathf.Sin(_xr *_d)).normalized;
+        // // Vector3 _normray = new Vector3(
+        // //     Mathf.Cos(_xr *_d), 
+        // //     Mathf.Sin(_yr *_d), 
+        // //     Mathf.Sin(_xr *_d)).normalized;
         
-        Gizmos.color = Color.gray;
-        Gizmos.DrawWireSphere(transform.position, _r);
+        // Gizmos.color = Color.gray;
+        // Gizmos.DrawWireSphere(transform.position, _r);
         
-        Vector2 ScreenCenter = new Vector2(
-            Screen.width /2, Screen.height/2);
-        Ray aimRayCheck = Camera.main.ScreenPointToRay(ScreenCenter);
-        Gizmos.DrawRay(aimRayCheck);
-        Gizmos.DrawWireSphere(AimPos.position, 0.2f);
+        // Vector2 ScreenCenter = new Vector2(
+        //     Screen.width /2, Screen.height/2);
+        // Ray aimRayCheck = Camera.main.ScreenPointToRay(ScreenCenter);
+        // Gizmos.DrawRay(aimRayCheck);
+        Gizmos.DrawSphere(AimPos.position, 0.1f);
         
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawRay(transform.position, _normray *_r *2f);
+        // Gizmos.color = Color.yellow;
+        // Gizmos.DrawRay(transform.position, _normray *_r *2f);
     }
 
     void LateUpdate()
@@ -102,7 +110,9 @@ public class PlayerAimState : MonoBehaviour
                 xRotation, 
                 transform.eulerAngles.z
                 );
-                
+            
+            // SET CAMERA HORIZONTAL PANNING
+            // (RELATIVE TO THE CAMERA PLAYER POINT SHIT IDK)
             camFollowPosOffsetted.position = camFollowPosOffsetted.right 
                 *-xPointOffset *xPointOffsetAmt +camFollowPos.position;
         }
@@ -118,7 +128,8 @@ public class PlayerAimState : MonoBehaviour
         float rightMoving = RectTransformUtility.RectangleContainsScreenPoint(
             RightScreenMoveRect, pos, Camera.main) ? 1f : 0f;
         
-        float screenMoveX = -leftMoving +rightMoving;
+        float _axis = -leftMoving +rightMoving;
+        xRotationFinalSpd = (_axis == 0) ? _axis : Mathf.Lerp(xRotationFinalSpd, _axis, 0.3f);
         // Debug.Log($"{screenMoveX} {leftMoving} {rightMoving}");
         
         // Handles.Label(transform.position, 
@@ -127,7 +138,6 @@ public class PlayerAimState : MonoBehaviour
         // + $"\n rightMoving {rightMoving}"
         // );
         
-        xRotation += screenMoveX *mouseRotSpd;
         // yCamRotation += GameInputHandler.MouseAxis.y *mouseRotSpd *yRotMult;
         // yCamRotation = Mathf.Clamp(yCamRotation, yCamRotationLimitMin, yCamRotationLimitMax);
     }

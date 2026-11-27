@@ -3,13 +3,26 @@ using UnityEngine;
 public class EnRegularController : MonoBehaviour, IEntityDamage
 {
     float EntHp;
-    public float GetPlayerHp() => EntHp;
+    public float GetEnemyHp() => EntHp;
     float EntHpMax = 100f;
     float TimerEntNoDmg;
+    
+    void Start()
+    {
+        EntHp = EntHpMax;
+    }
+    
+    // void Update()
+    // {
+        
+    // }
+    
+    #region METODOS
+    #endregion
 
     public void Die()
     {
-        Destroy(gameObject)
+        Destroy(gameObject);
     }
 
     public void GetHurt(float dmg)

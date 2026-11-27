@@ -129,7 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 33295601}
   m_Layer: 0
-  m_Name: aimPos
+  m_Name: PlayerAimPos
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1084,9 +1084,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '100%
-
-'
+  m_text: ???
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b147952461a80d247aa7b671edc85a44, type: 2}
   m_sharedMaterial: {fileID: 8977905949397569655, guid: b147952461a80d247aa7b671edc85a44, type: 2}
@@ -2166,7 +2164,7 @@ MonoBehaviour:
   UiHp: {fileID: 657399935}
   UiPlayerIcon: {fileID: 2054691464}
   IconPlayer: {fileID: 2100000, guid: 4f0ea6515ac8b354cb2f03c286e8ad79, type: 2}
-  IconPlayerDead: {fileID: 2100000, guid: 83355e498f26452459da09c2bb5bdbf1, type: 2}
+  IconPlayerDead: {fileID: 2100000, guid: 72b5a49033211f040b217a4431c08896, type: 2}
 --- !u!1 &1253269955
 GameObject:
   m_ObjectHideFlags: 0
@@ -2976,8 +2974,8 @@ MonoBehaviour:
   yCamRotationLimitMax: 45
   xRotation: 0
   xPointOffset: 0
-  xPointOffsetFactor: 0.05
-  xPointOffsetAmt: 3
+  xPointOffsetFactor: 0.07
+  xPointOffsetAmt: 5
   AimStartPos: {fileID: 985933969}
   AimPos: {fileID: 33295601}
   aimSmoothSpd: 1
@@ -6024,7 +6022,7 @@ SceneRoots:
   - {fileID: 330585546}
   - {fileID: 1253269959}
   - {fileID: 120966306}
-  - {fileID: 33295601}
   - {fileID: 1509613056}
+  - {fileID: 33295601}
   - {fileID: 259116549}
   - {fileID: 2134939823}

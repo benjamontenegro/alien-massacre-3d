@@ -14,6 +14,11 @@ public class UiCanvasHandler : MonoBehaviour
     
     PlayerController Player; // PARA LA VIDA
     
+    // void Start()
+    // {
+    //     Debug.Log($"PLAYER IS DETECTED? {GameStateHandler.PlayerExists}");
+    // }
+    
     void Update()
     {
         SetMousePosOnScreen();
@@ -35,7 +40,9 @@ public class UiCanvasHandler : MonoBehaviour
         if (Player != null)
             UiHp.text = $"{Player.GetPlayerHp()}%";
         
-        if (GameStateHandler.PlayerExists == false)
+        if (!GameStateHandler.PlayerExists)
+        {
             UiPlayerIcon.material = IconPlayerDead;
+        }
     }
 }
