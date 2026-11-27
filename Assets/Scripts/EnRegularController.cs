@@ -22,7 +22,13 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
     float TimerEntNoDmg;
     
     Transform EnemyTarget;
+    Vector3 EnemyTargetPos;
     bool EnemyTargetExists;
+    
+    void Awake()
+    {
+        _controller = GetComponent<CharacterController>();
+    }
     
     void Start()
     {
@@ -39,6 +45,13 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
         _controller.Move(_moveVel *MoveGeneralFactor *Time.deltaTime);
     }
     
+    void OnDrawGizmos()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireCube(EnemyTargetPos, Vector3.one *0.3f);
+        Gizmos.DrawLine(transform.position, EnemyTargetPos);
+    }
+    
     #region METODOS
     #endregion
     
@@ -48,7 +61,8 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
         
         if (HasTarget)
         {
-            Vector3 _dirtoTarget = EnemyTarget.position - transform.position;
+            EnemyTargetPos = EnemyTarget.position;
+            Vector3 _dirtoTarget = EnemyTargetPos - transform.position;
             _dirtoTarget.Normalize();
             
             transform.localEulerAngles = Quaternion.Euler(_dirtoTarget) *Vector3.forward;
@@ -63,7 +77,7 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
     
     bool IsGrounded()
     {
-        _groundCheckPos =  transform.position +Vector3.down *_groundCheckYOffset;
+        _groundCheckPos = transform.position +Vector3.down *_groundCheckYOffset;
         return Physics.CheckSphere(_groundCheckPos, _controller.radius, groundLayers);
     }
 

@@ -4,8 +4,9 @@ public class BulProjectileController : MonoBehaviour
 {
     Vector3 moveDir = Vector3.forward;
     [SerializeField] float moveSpd;
+    Vector3 moveDirectionFinal;
     
-    float moveColDetectRadius;
+    [SerializeField] float moveColDetectRadius;
     [SerializeField] LayerMask moveColLayer;
     [SerializeField] ParticleSystem FxDie;
     
@@ -22,10 +23,11 @@ public class BulProjectileController : MonoBehaviour
         moveDir.Normalize();
         transform.eulerAngles = new Vector3(
             moveDir.y, moveDir.x, transform.eulerAngles.z);
-        _body.linearVelocity = moveDir *moveSpd;
+        
+        moveDirectionFinal = moveDir *moveSpd;
     }
     
-    void Update()
+    void FixedUpdate()
     {
         bool _collided = Physics.CheckSphere(
             transform.position, moveColDetectRadius, moveColLayer);
@@ -35,5 +37,13 @@ public class BulProjectileController : MonoBehaviour
             Instantiate(FxDie, transform.position, Quaternion.identity);
             Destroy(gameObject);
         }
+        
+        _body.MovePosition(_body.position + moveDirectionFinal *Time.fixedDeltaTime);
+    }
+    
+    void OnDrawGizmos()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, moveColDetectRadius);
     }
 }
