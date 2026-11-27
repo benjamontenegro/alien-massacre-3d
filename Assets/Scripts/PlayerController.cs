@@ -54,8 +54,8 @@ public class PlayerController : MonoBehaviour
             transform.position +transform.right /2, 
             transform.position -transform.right /2);
 
-        Gizmos.color = IsGrounded() ? Color.white : Color.green;
-        Gizmos.DrawSphere(_groundCheckPos, _controller.radius -0.05f);
+        // Gizmos.color = IsGrounded() ? Color.white : Color.green;
+        // Gizmos.DrawSphere(_groundCheckPos, _controller.radius -0.05f);
 
         Gizmos.color = Color.indigo;
         Gizmos.DrawRay(transform.position, _moveVel *1.5f);

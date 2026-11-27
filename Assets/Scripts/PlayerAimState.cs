@@ -1,5 +1,6 @@
 // using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerAimState : MonoBehaviour
 {
@@ -14,25 +15,34 @@ public class PlayerAimState : MonoBehaviour
     public float xRotation;
     float yCamRotation;
     
+    public Transform AimStartPos;
     public Transform AimPos;
     [SerializeField] float aimSmoothSpd = 0.3f;
     [SerializeField] LayerMask aimCheckMask;
     [SerializeField] float AimCheckMaxDistance = 200f;
+    Vector3 aimDir;
+    public Vector3 GetAimingDirection() => aimDir.normalized;
     
     void Update()
     {
+        Vector2 MousePos = Mouse.current.position.ReadValue();
+        
         Vector2 ScreenCenter = new Vector2(
             Screen.width /2, Screen.height/2);
         
-        xRotation += GameInputHandler.MouseAxis.x *mouseRotSpd;
-        yCamRotation += GameInputHandler.MouseAxis.y *mouseRotSpd *yRotMult;
-        yCamRotation = Mathf.Clamp(yCamRotation, yCamRotationLimitMin, yCamRotationLimitMax);
+        // xRotation += GameInputHandler.MouseAxis.x *mouseRotSpd;
+        // yCamRotation += GameInputHandler.MouseAxis.y *mouseRotSpd *yRotMult;
+        // yCamRotation = Mathf.Clamp(yCamRotation, yCamRotationLimitMin, yCamRotationLimitMax);
         
-        Ray aimRayCheck = Camera.main.ScreenPointToRay(ScreenCenter);
-        Vector3 _aimtopos = Physics.Raycast(aimRayCheck, out RaycastHit _hit, AimCheckMaxDistance, aimCheckMask) ? 
+        // Ray aimRayCheck = Camera.main.ScreenPointToRay(ScreenCenter);
+        Ray aimRayCheck = Camera.main.ScreenPointToRay(MousePos);
+        Vector3 _aimtopos = Physics.Raycast(aimRayCheck, out RaycastHit 
+        _hit, AimCheckMaxDistance, aimCheckMask) ? 
             _hit.point : aimRayCheck.GetPoint(AimCheckMaxDistance);
         
-        AimPos.position = Vector3.Lerp(AimPos.position, _aimtopos, aimSmoothSpd *60 *Time.deltaTime);
+        AimPos.position = Vector3.Lerp(
+            AimPos.position, _aimtopos, aimSmoothSpd *60 *Time.deltaTime);
+        aimDir = AimPos.position - AimStartPos.position;
     }
 
     void OnDrawGizmos()

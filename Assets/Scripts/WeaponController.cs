@@ -5,32 +5,37 @@ using UnityEngine;
 public class WeaponController : MonoBehaviour
 {
     [SerializeField] Transform AtkShootOrigin;
+    PlayerAimState _AimState;
     // [SerializeField] Vector3 AtkShootOffset;
     [SerializeField] float AtkShootMaxRange = 200f;
     [SerializeField] LayerMask AtkHitMask;
     
     [SerializeField] ParticleSystem FxHitBullet;
+    [SerializeField] ParticleSystem FxMuzzleFlash;
     [SerializeField] TrailRenderer FxBulletTrail;
+    
+    void Awake()
+    {
+        _AimState = GetComponent<PlayerAimState>();
+    }
     
     public void Shoot()
     {
         Vector3 _dir = GetAtkDirection();
+        bool _hitscan = Physics.Raycast(
+            AtkShootOrigin.position, _dir, out RaycastHit _hit, AtkShootMaxRange, AtkHitMask);
+        Instantiate(FxMuzzleFlash, AtkShootOrigin.position, Quaternion.LookRotation(_dir));
         
-        if (Physics.Raycast(AtkShootOrigin.position, 
-            _dir, out RaycastHit _hit, AtkShootMaxRange, AtkHitMask))
+        if (_hitscan)
         {
             TrailRenderer trail = Instantiate(FxBulletTrail, 
                 AtkShootOrigin.position, Quaternion.identity);
             StartCoroutine(SpawnTrail(trail, _hit));
-            
         }
     }
-    
-    Vector3 GetAtkDirection()
-    {
-        return transform.forward.normalized;
-    }
-    
+
+    Vector3 GetAtkDirection() => _AimState.GetAimingDirection(); //transform.forward.normalized;
+
     IEnumerator SpawnTrail(TrailRenderer trail, RaycastHit hit)
     {
         float time = 0;
