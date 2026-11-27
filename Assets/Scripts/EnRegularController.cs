@@ -4,7 +4,7 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
 {
     [SerializeField] float MoveGeneralFactor = 10f;
     [SerializeField] float MoveGroundSpd = 0.5f;
-    Vector3 MoveDirection;
+    Vector3 AxisDir;
     [SerializeField] float GravSpd = 0.1f;
     [SerializeField] float YvelMax = -2.7f;
     
@@ -34,22 +34,23 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
     {
         EnemyTarget = GameStateHandler.PlayerCurrent.transform;
         EntHp = EntHpMax;
+        Debug.Log($"TIENE JUGADOR?? {EnemyTarget}");
     }
     
     void Update()
     {
-        EnemyTargetExists = EnemyTarget == null;
+        EnemyTargetExists = EnemyTarget != null;
         MoveMain(EnemyTargetExists);
-        TimerEntNoDmg += Time.deltaTime;
-        
-        _controller.Move(_moveVel *MoveGeneralFactor *Time.deltaTime);
+        TimerEntNoDmg += Time.deltaTime;   
     }
     
     void OnDrawGizmos()
     {
         Gizmos.color = Color.red;
         Gizmos.DrawWireCube(EnemyTargetPos, Vector3.one *0.3f);
-        Gizmos.DrawLine(transform.position, EnemyTargetPos);
+        // Gizmos.DrawLine(transform.position, EnemyTargetPos);
+        Vector3 _dirtoTarget = EnemyTargetPos - transform.position;
+        Gizmos.DrawRay(transform.position, _dirtoTarget);
     }
     
     #region METODOS
@@ -62,17 +63,24 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
         if (HasTarget)
         {
             EnemyTargetPos = EnemyTarget.position;
-            Vector3 _dirtoTarget = EnemyTargetPos - transform.position;
-            _dirtoTarget.Normalize();
+            Vector3 _dir = new Vector3(
+                EnemyTargetPos.x - transform.position.x,
+                transform.position.y,
+                EnemyTargetPos.z - transform.position.z
+            ).normalized;
             
-            transform.localEulerAngles = Quaternion.Euler(_dirtoTarget) *Vector3.forward;
+            // transform.rotation = Quaternion.LookRotation(_dir);
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation, Quaternion.LookRotation(_dir), 0.4f);
         }
         
-        MoveDirection = transform.forward;
-        _moveVel.x = MoveDirection.x *MoveGroundSpd *_dt;
-        _moveVel.z = MoveDirection.z *MoveGroundSpd *_dt;
+        AxisDir = transform.forward *1;
+        _moveVel.x = AxisDir.x *MoveGroundSpd *_dt;
+        _moveVel.z = AxisDir.z *MoveGroundSpd *_dt;
         
         _moveVel.y = IsGrounded() ? 0f : Mathf.MoveTowards(_moveVel.y, YvelMax, GravSpd);
+        
+        _controller.Move(_moveVel *_dt);
     }
     
     bool IsGrounded()
