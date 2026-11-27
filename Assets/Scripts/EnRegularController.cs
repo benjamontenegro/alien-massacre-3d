@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.AI;
+// using UnityEngine.Rendering;
 
 public class EnRegularController : MonoBehaviour, IEntityDamage
 {
@@ -17,6 +19,7 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
     Vector3 _groundCheckPos;
     
     CharacterController _controller;
+    NavMeshAgent _navHelper;
     
     float EntHp;
     public float GetEnemyHp() => EntHp;
@@ -31,10 +34,13 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
     Transform EnemyTarget;
     Vector3 EnemyTargetPos;
     bool EnemyTargetExists;
+    bool EnemyLookatTarget;
+    float TimerEnemyTargetGetPath;
     
     Vector2 EnemyMoveZig;
     [SerializeField] float enemyDetectPlayerRange = 4f;
-    [SerializeField] bool EnemyPlayerDetected;
+    bool EnemyPlayerOnSight;
+    LayerMask EnemyLookatTargetLayer;
     [SerializeField] LayerMask enemyDetectPlayerLayer;
     Vector2 EnemyStrafeDir;
     float TimerEnemyStrafe;
@@ -42,21 +48,38 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
     void Awake()
     {
         _controller = GetComponent<CharacterController>();
+        _navHelper = GetComponent<NavMeshAgent>();
+        _navHelper.updatePosition = false;
+        _navHelper.updateRotation = false;
     }
     
     void Start()
     {
         // StateCurrent = EnemyState.Appear;
-        EnemyTarget = GameStateHandler.PlayerCurrent.transform;
+        
         EntHp = EntHpMax;
-        Debug.Log($"TIENE JUGADOR?? {EnemyTarget}");
+        // Debug.Log($"TIENE JUGADOR?? {EnemyTarget}");
     }
     
     void Update()
     {
         EnemyTargetExists = EnemyTarget != null;
-        EnemyPlayerDetected = EnemyTargetExists ? Physics.CheckSphere(
-                transform.position, enemyDetectPlayerRange, enemyDetectPlayerLayer) : false;
+        // Physics.Raycast(transform.position, EnemyTarget.position -transform.position,
+        //     enemyDetectPlayerRange, enemyDetectPlayerLayer);
+        
+        RaycastHit _hit = new RaycastHit();
+        
+        bool _raytarget = EnemyTargetExists ? Physics.Raycast(
+            transform.position, EnemyTarget.position -transform.position,
+            out _hit, enemyDetectPlayerLayer) : false; // VE AL JUGADOR???
+        
+        bool _didhit = EnemyTargetExists ? Physics.CheckSphere(
+            transform.position,
+            enemyDetectPlayerRange, enemyDetectPlayerLayer) : false; // ESTA CERCA DE EL?
+        
+        bool _hitwall = EnemyTargetExists ? (_raytarget && !_hit.collider.CompareTag("Player")) : false;
+        
+        EnemyPlayerOnSight = (EnemyTargetExists && !_hitwall) ? _didhit : false;
         
         ManageStateMachine();
         switch (StateCurrent)
@@ -72,12 +95,6 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
     
     void OnDrawGizmos()
     {
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireCube(EnemyTargetPos, Vector3.one *0.3f);
-        // Gizmos.DrawLine(transform.position, EnemyTargetPos);
-        Vector3 _dirtoTarget = EnemyTargetPos - transform.position;
-        Gizmos.DrawRay(transform.position, _dirtoTarget);
-        
         Gizmos.color = Color.gray;
         Gizmos.DrawWireSphere(transform.position, enemyDetectPlayerRange);
     }
@@ -97,7 +114,7 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
         
         MoveVelGrav();
         
-        if (EnemyPlayerDetected)
+        if (EnemyPlayerOnSight && StateTimer >= 0.1f)
             StateCurrent = EnemyState.Strafe;
     }
     
@@ -123,7 +140,7 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
         _moveVel.z = AxisDir.z *MoveGroundSpd;
         MoveVelGrav();
         
-        if (!EnemyPlayerDetected)
+        if (!EnemyPlayerOnSight && StateTimer >= 0.1f)
             StateCurrent = EnemyState.Chase;
     }
     
@@ -167,6 +184,8 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
         StateTimer = StateIsNew ? 0 : StateTimer +Time.deltaTime;
         StatePrev = StateCurrent;
     }
+    
+    // #################################################
 
     public void Die()
     {
