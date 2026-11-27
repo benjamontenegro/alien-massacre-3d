@@ -38,6 +38,7 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
     LayerMask EnemyTargetLayer;
     
     float TimerEnemyTargetPath;
+    [SerializeField] float EnemyTargetPathInterv;
     
     bool EnemyPlayerInSight;
     bool EnemyPlayerInRange;
@@ -75,7 +76,7 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
             bool _sight = Physics.Raycast(
                 transform.position, EnemyTargetPos -transform.position,
                 out RaycastHit _hit, EnemySightTargetLayer); 
-            EnemyPlayerInSight = _sight && !_hit.collider.CompareTag("Player"); 
+            EnemyPlayerInSight = _sight && _hit.collider.CompareTag("Player"); 
             // REVISAR SI ENTRE EL JUGADOR Y ESTO HAY UN OBSTACULO
             
             EnemyPlayerInRange = Physics.CheckSphere(
@@ -85,8 +86,11 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
         
         if (TimerEnemyTargetPath < 0 && !EnemyPlayerInSight)
         {
+            _navHelper.Warp(transform.position);
             _navHelper.SetDestination(EnemyTargetPos);
-            TimerEnemyTargetPath = 1f;
+            
+            // Debug.Log("NAV MESH SET DEST CALLED");
+            TimerEnemyTargetPath = EnemyTargetPathInterv;
         }
         else
             TimerEnemyTargetPath -= Time.deltaTime;
@@ -105,12 +109,19 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
     
     void OnDrawGizmos()
     {
-        Vector3 _raydir = EnemyTargetPos -transform.position;
-        Ray _targetray = new Ray(transform.position, _raydir.normalized *2f);
+        Gizmos.color = Color.yellow;
+        for (int i = 0; i < _navHelper.path.corners.Length - 1; i++)
+        {
+            Gizmos.DrawLine(_navHelper.path.corners[i], _navHelper.path.corners[i + 1]);
+        }
         
-        Gizmos.color = Color.red;
+        Vector3 _raydir = EnemyTargetPos -transform.position;
+        Ray _targetray = new Ray(transform.position, _raydir.normalized *enemyDetectPlayerRange);
+        
+        Gizmos.color = EnemyPlayerInSight ? Color.red : Color.orange;
         Gizmos.DrawRay(_targetray);
         Gizmos.color = Color.gray;
+        
         Gizmos.DrawWireSphere(transform.position, enemyDetectPlayerRange);
         Handles.Label(transform.position, $"STATE {StateCurrent} \nTIME {StateTimer}");
     }
@@ -179,13 +190,17 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
 
     void RotateToTarget(bool toNav = false)
     {
-        Vector3 _target = toNav? _navHelper.steeringTarget : EnemyTargetPos;
+        Vector3 _target = toNav ? _navHelper.steeringTarget : EnemyTargetPos;
+        float _navsmooth = toNav ? 2.5f : 45f;
         
         Vector3 _dir = new Vector3(
             _target.x - transform.position.x, 0, _target.z - transform.position.z
         ).normalized;
         
-        transform.rotation = Quaternion.LookRotation(_dir);
+        // transform.rotation = Quaternion.LookRotation(_dir);
+        transform.rotation = Quaternion.RotateTowards(
+            transform.rotation, Quaternion.LookRotation(_dir), _navsmooth
+        );
     }
 
     bool IsGrounded()
