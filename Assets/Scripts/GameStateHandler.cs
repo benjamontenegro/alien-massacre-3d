@@ -6,19 +6,25 @@ using UnityEngine.SceneManagement;
 public class GameStateHandler : MonoBehaviour
 {
     public static GameObject PlayerCurrent;
+    // public static PlayerController PlayerControllerCurrent;
     public static bool PlayerExists = true;
     public float GameTime;
 
-    void Start()
+    void Awake()
     {
         if (PlayerCurrent == null)
             PlayerCurrent = GetPlayerInScene();
+        PlayerExists = PlayerCurrent != null;
+        // PlayerControllerCurrent = GetPlayerControllerFromPlayer();
     }
 
     void Update()
     {
         GameTime += Time.deltaTime;
-        PlayerExists = GetPlayerInScene() != null;
+        
+        PlayerCurrent = GetPlayerInScene();
+        PlayerExists = PlayerCurrent != null;
+        // PlayerControllerCurrent = GetPlayerControllerFromPlayer();
         
         if (Keyboard.current.rKey.wasPressedThisFrame)
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);

@@ -129,7 +129,7 @@ public class PlayerAimState : MonoBehaviour
             RightScreenMoveRect, pos, Camera.main) ? 1f : 0f;
         
         float _axis = -leftMoving +rightMoving;
-        xRotationFinalSpd = (_axis == 0) ? _axis : Mathf.Lerp(xRotationFinalSpd, _axis, 0.3f);
+        xRotationFinalSpd = (_axis == 0) ? _axis : Mathf.Lerp(xRotationFinalSpd, _axis, 0.1f);
         // Debug.Log($"{screenMoveX} {leftMoving} {rightMoving}");
         
         // Handles.Label(transform.position, 

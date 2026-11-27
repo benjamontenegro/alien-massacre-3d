@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 4963526305883180006}
   - component: {fileID: 2190630811478835913}
   m_Layer: 0
-  m_Name: BulletTrail
+  m_Name: FxBulletTrail
   m_TagString: FxTemporaire
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

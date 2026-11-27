@@ -28,8 +28,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0.111411124, y: -0.14519382, z: -0.14519382, w: 0.9723298}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.41, y: 1.41, z: 1.41}
-  m_ConstrainProportionsScale: 1
+  m_LocalScale: {x: 1.3, y: 1.3, z: 1.3}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3422730340141382328}
   m_LocalEulerAnglesHint: {x: -15, y: -15, z: -15}
@@ -102,8 +102,8 @@ GameObject:
   - component: {fileID: 8439879629459488132}
   - component: {fileID: 3209745042332541135}
   - component: {fileID: 6761453838590170258}
-  m_Layer: 0
-  m_Name: AlienBullet
+  m_Layer: 16
+  m_Name: BulProjectile
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -118,8 +118,8 @@ Transform:
   m_GameObject: {fileID: 7775183371594680097}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 26.09, y: 4.791, z: -10.63}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 103334672060198957}

@@ -14,10 +14,13 @@ public class UiCanvasHandler : MonoBehaviour
     
     PlayerController Player; // PARA LA VIDA
     
-    // void Start()
-    // {
-    //     Debug.Log($"PLAYER IS DETECTED? {GameStateHandler.PlayerExists}");
-    // }
+    void Start()
+    {
+        Debug.Log($"PLAYER IS DETECTED? {GameStateHandler.PlayerExists}");
+        
+        if (GameStateHandler.PlayerExists)
+            GameStateHandler.PlayerCurrent.TryGetComponent(out Player);
+    }
     
     void Update()
     {

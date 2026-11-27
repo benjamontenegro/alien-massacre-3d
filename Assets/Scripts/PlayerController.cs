@@ -62,17 +62,8 @@ public class PlayerController : MonoBehaviour, IEntityDamage
             transform.position +transform.right /2, 
             transform.position -transform.right /2);
 
-        // Gizmos.color = IsGrounded() ? Color.white : Color.green;
-        // Gizmos.DrawSphere(_groundCheckPos, _controller.radius -0.05f);
-
         Gizmos.color = Color.indigo;
         Gizmos.DrawRay(transform.position, _moveVel *1.5f);
-        
-        // Handles.Label(transform.position, 
-        // $"MOVE INPUT x{moveInput.x} y{moveInput.y}"
-        // + $"\nSIGNUM x{Mathf.Sign(moveInput.x)} y{Mathf.Sign(moveInput.y)}"
-        // + $"\nSIGNUM2 x{AnimSign(moveInput.x)} y{AnimSign(moveInput.y)}"
-        // );
     }
 
     #region METODOS #################################
@@ -108,9 +99,6 @@ public class PlayerController : MonoBehaviour, IEntityDamage
     bool IsGrounded()
     {
         _groundCheckPos =  transform.position +Vector3.down *_groundCheckYOffset;
-
-        // bool _isGround = Physics.Checkl
-
         return Physics.CheckSphere(_groundCheckPos, _controller.radius, groundLayers);
     }
     
