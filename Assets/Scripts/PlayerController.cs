@@ -4,7 +4,7 @@
 #endif
 using UnityEngine;
 
-public class PlayerController : MonoBehaviour
+public class PlayerController : MonoBehaviour, IEntityDamage
 {
     [SerializeField] float MoveGeneralFactor = 30f;
     [SerializeField] float MoveGroundSpd = 8f;
@@ -28,9 +28,10 @@ public class PlayerController : MonoBehaviour
     CharacterController _controller;
     [SerializeField] Animator _animator;
     
-    float PlayerHp;
-    public float GetPlayerHp() => PlayerHp;
-    float PlayerMaxHp = 100f;
+    float EntHp;
+    public float GetPlayerHp() => EntHp;
+    float EntHpMax = 100f;
+    float TimerEntNoDmg;
 
     void Awake()
     {
@@ -39,7 +40,7 @@ public class PlayerController : MonoBehaviour
         if (_animator == null)
             _animator = GetComponent<Animator>();
             
-        PlayerHp = PlayerMaxHp;
+        EntHp = EntHpMax;
     }
 
     void Update()
@@ -47,7 +48,8 @@ public class PlayerController : MonoBehaviour
         MoveMain();
         AttackMain();
         
-        HandleAnimations();    
+        HandleAnimations();
+        TimerEntNoDmg += Time.deltaTime;
     }
 
     void OnDrawGizmos()
@@ -114,13 +116,32 @@ public class PlayerController : MonoBehaviour
     
     void AttackMain()
     {
-        bool _atkinput = GameInputHandler.AttackWasPressed;
-        
+        bool _atkinput = GameInputHandler.AttackWasPressed; 
         if (_atkinput)
         {
             _weaponController.Shoot();
         }
     }
+    
+    public void GetHurt(float dmg)
+    {
+        if (TimerEntNoDmg >= 0)
+        {
+            EntHp -= dmg;
+            TimerEntNoDmg = -0.017f *3;
+            
+            if (EntHp <= 0f)
+                Die();
+        }
+    }
+    
+    public void Die()
+    {
+        Destroy(gameObject);
+    }
+    
+    #region ANIAMCIONES
+    #endregion
     
     static readonly int AnimIdle    = Animator.StringToHash("ANIM_IDLE");
     static readonly int AnimWalk    = Animator.StringToHash("BTREE_WALKING");
@@ -195,4 +216,11 @@ public class PlayerController : MonoBehaviour
     }
 
     float AnimSign(float Float) => (Mathf.Round(Float) == 0) ? 0f : (Mathf.Abs(Float) / Float);
+}
+
+public interface IEntityDamage
+{
+    void GetHurt(float damage);
+    
+    void Die();
 }

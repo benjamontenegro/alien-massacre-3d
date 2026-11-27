@@ -8,6 +8,7 @@ public class PlayerAimState : MonoBehaviour
 {
     // cinemachine xaxis y yaxis
     [SerializeField] Transform camFollowPos;
+    [SerializeField] Transform camFollowPosOffsetted;
     [SerializeField] float mouseRotSpd = 1f; // SENSITIVIDAD
     [SerializeField] bool yRotInvert = true;
     [SerializeField] float yRotMult = 0.8f;
@@ -15,6 +16,9 @@ public class PlayerAimState : MonoBehaviour
     [SerializeField] float yCamRotationLimitMax = 45f;
 
     public float xRotation;
+    public float xPointOffset;
+    public float xPointOffsetFactor = 0.2f;
+    public float xPointOffsetAmt = 1.5f;
     float yCamRotation;
     
     public Transform AimStartPos;
@@ -30,12 +34,18 @@ public class PlayerAimState : MonoBehaviour
     
     void Update()
     {
+        float KeyLookAxis = GameInputHandler.LookAxis;
+        
         Vector2 MousePos = Mouse.current.position.ReadValue();
         Vector2 ScreenCenter = new Vector2(
             Screen.width /2, Screen.height/2);
+            
+        xPointOffset = Mathf.Lerp(xPointOffset, 
+            (ScreenCenter.x -MousePos.x) /Screen.width,
+            xPointOffsetFactor);
         
         RotateScreenWithMousePos(MousePos);
-        // xRotation += GameInputHandler.MouseAxis.x *mouseRotSpd;
+        xRotation += KeyLookAxis *mouseRotSpd;
         // yCamRotation += GameInputHandler.MouseAxis.y *mouseRotSpd *yRotMult;
         // yCamRotation = Mathf.Clamp(yCamRotation, yCamRotationLimitMin, yCamRotationLimitMax);
         
@@ -92,6 +102,9 @@ public class PlayerAimState : MonoBehaviour
                 xRotation, 
                 transform.eulerAngles.z
                 );
+                
+            camFollowPosOffsetted.position = camFollowPosOffsetted.right 
+                *-xPointOffset *xPointOffsetAmt +camFollowPos.position;
         }
     }
     

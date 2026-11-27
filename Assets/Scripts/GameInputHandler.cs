@@ -7,6 +7,7 @@ public class GameInputHandler : MonoBehaviour
 
     public static Vector2 Movement;
     public static Vector2 MouseAxis;
+    public static float LookAxis;
     
     public static bool AttackIsHeld;
     public static bool AttackWasPressed;
@@ -16,6 +17,7 @@ public class GameInputHandler : MonoBehaviour
     InputAction _moveAction;
     InputAction _AttackAction;
     InputAction _lookInputAction;
+    InputAction _lookSideInputAction;
 
     #region LOCK CURSOR!!!!!! 
     #endregion
@@ -26,6 +28,7 @@ public class GameInputHandler : MonoBehaviour
         _moveAction = _input.Player.Move;
         _lookInputAction = _input.Player.Look;
         _AttackAction = _input.Player.PrimaryAttack;
+        _lookSideInputAction = _input.Player.ScreenLook;
         //...
     }
 
@@ -50,6 +53,7 @@ public class GameInputHandler : MonoBehaviour
     {
         Movement        = _moveAction.ReadValue<Vector2>();
         MouseAxis       = _lookInputAction.ReadValue<Vector2>();
+        LookAxis        = _lookSideInputAction.ReadValue<float>();
         AttackIsHeld    = _AttackAction.IsPressed();
         AttackWasPressed = _AttackAction.WasPressedThisFrame();
         

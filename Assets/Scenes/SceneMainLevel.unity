@@ -620,7 +620,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6, y: 2.5, z: -3}
+  m_LocalPosition: {x: 4.5, y: 2.5, z: -3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1497,8 +1497,40 @@ Transform:
   m_LocalPosition: {x: 0, y: 1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 796218871}
   m_Father: {fileID: 1509613056}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &796218870
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 796218871}
+  m_Layer: 0
+  m_Name: PosXoffset
+  m_TagString: Untagged
+  m_Icon: {fileID: 7174288486110832750, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &796218871
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 796218870}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 718978038}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &894911046
 GameObject:
@@ -2129,6 +2161,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9d69da02610b4b4cb851020312e1ae7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UiCanvasHandler
+  UiCanvas: {fileID: 1204998891}
   UiCrosshairTransform: {fileID: 2029402026}
   UiHp: {fileID: 657399935}
   UiPlayerIcon: {fileID: 2054691464}
@@ -2184,7 +2217,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineThirdPersonFollow
   Damping: {x: 0.1, y: 0, z: 0.5}
-  ShoulderOffset: {x: 1.5, y: 0, z: -2}
+  ShoulderOffset: {x: 0, y: 0, z: -2}
   VerticalArmLength: 0
   CameraSide: 1
   CameraDistance: 1
@@ -2217,7 +2250,7 @@ MonoBehaviour:
   m_StreamingVersion: 20241001
   m_LegacyPriority: 0
   Target:
-    TrackingTarget: {fileID: 718978038}
+    TrackingTarget: {fileID: 796218871}
     LookAtTarget: {fileID: 0}
     CustomLookAtTarget: 0
   Lens:
@@ -2249,7 +2282,7 @@ Transform:
   m_GameObject: {fileID: 1253269955}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6, y: 2.5, z: -3}
+  m_LocalPosition: {x: 4.5, y: 2.5, z: -3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2828,7 +2861,7 @@ GameObject:
   - component: {fileID: 1509613062}
   m_Layer: 0
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2935,12 +2968,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAimState
   camFollowPos: {fileID: 718978038}
-  mouseRotSpd: 0.18
+  camFollowPosOffsetted: {fileID: 796218871}
+  mouseRotSpd: 0.7
   yRotInvert: 1
   yRotMult: 0.8
   yCamRotationLimitMin: -45
   yCamRotationLimitMax: 45
   xRotation: 0
+  xPointOffset: 0
+  xPointOffsetFactor: 0.05
+  xPointOffsetAmt: 3
   AimStartPos: {fileID: 985933969}
   AimPos: {fileID: 33295601}
   aimSmoothSpd: 1
@@ -3619,7 +3656,7 @@ RectTransform:
   m_GameObject: {fileID: 2029402025}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_LocalScale: {x: 0.6, y: 0.6, z: 0.6}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 1204998892}

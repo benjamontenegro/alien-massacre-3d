@@ -5,7 +5,9 @@ using UnityEngine.UI;
 
 public class UiCanvasHandler : MonoBehaviour
 {
+    [SerializeField] Canvas UiCanvas;
     [SerializeField] RectTransform UiCrosshairTransform;
+    
     [SerializeField] TextMeshProUGUI UiHp;
     [SerializeField] Image UiPlayerIcon;
     [SerializeField] Material IconPlayer, IconPlayerDead;
@@ -21,7 +23,11 @@ public class UiCanvasHandler : MonoBehaviour
     void SetMousePosOnScreen()
     {
         Vector2 screenPos = Mouse.current.position.ReadValue();
-        UiCrosshairTransform.position = screenPos;
+        Vector2 localPos;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            UiCanvas.transform as RectTransform, screenPos, UiCanvas.worldCamera, out localPos
+        );
+        UiCrosshairTransform.position = UiCanvas.transform.TransformPoint(localPos);
     }
     
     void HandleUiHp()
@@ -29,7 +35,7 @@ public class UiCanvasHandler : MonoBehaviour
         if (Player != null)
             UiHp.text = $"{Player.GetPlayerHp()}%";
         
-        if (!GameStateHandler.PlayerExists)
+        if (GameStateHandler.PlayerExists == false)
             UiPlayerIcon.material = IconPlayerDead;
     }
 }

@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 public class GameStateHandler : MonoBehaviour
 {
     public static GameObject PlayerCurrent;
-    public static bool PlayerExists;
+    public static bool PlayerExists = true;
     public float GameTime;
 
     void Start()
@@ -22,6 +22,9 @@ public class GameStateHandler : MonoBehaviour
         
         if (Keyboard.current.rKey.wasPressedThisFrame)
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        
+        if (Keyboard.current.tabKey.wasPressedThisFrame)
+            Debug.Log($"PLAYER IS ALIVE? {PlayerExists}");
     }
 
     GameObject GetPlayerInScene() => GameObject.FindWithTag("Player");
