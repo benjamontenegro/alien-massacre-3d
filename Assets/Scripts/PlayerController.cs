@@ -6,8 +6,8 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour, IEntityDamage
 {
-    [SerializeField] float MoveGeneralFactor = 30f;
-    [SerializeField] float MoveGroundSpd = 8f;
+    [SerializeField] float MoveGeneralFactor = 10f;
+    [SerializeField] float MoveGroundSpd = 1f;
     [SerializeField] float MoveGroundAcc = 1f;
     Vector3 InputDir;
     Vector2 moveInput;
@@ -93,7 +93,7 @@ public class PlayerController : MonoBehaviour, IEntityDamage
         // GRAVITY
         _moveVel.y = _isGrounded ? 0f : Mathf.MoveTowards(_moveVel.y, YvelMax, GravSpd);
 
-        _controller.Move(_moveVel  *_dt);
+        _controller.Move(_moveVel *_dt);
     }
 
     bool IsGrounded()

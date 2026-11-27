@@ -32,11 +32,11 @@ public class GameInputHandler : MonoBehaviour
         //...
     }
 
-    // void Start()
-    // {
-    //     // Cursor.lockState = CursorLockMode.Locsked; // POR AHORA
-    //     // Cursor.visible = false;
-    // }
+    void Start()
+    {
+        Cursor.lockState = CursorLockMode.Confined; // POR AHORA
+        Cursor.visible = false;
+    }
 
     void OnEnable()
     {
@@ -46,7 +46,8 @@ public class GameInputHandler : MonoBehaviour
     void OnDisable()
     {
         _input.Player.Disable();
-        // Cursor.lockState = CursorLockMode.None;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
 
     void Update()
