@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PlayerAimState : MonoBehaviour
+public class PlayerAimState : MonoBehaviour, IAimState
 {
     // cinemachine xaxis y yaxis
     [SerializeField] Transform camFollowPos;
@@ -129,7 +129,7 @@ public class PlayerAimState : MonoBehaviour
             RightScreenMoveRect, pos, Camera.main) ? 1f : 0f;
         
         float _axis = -leftMoving +rightMoving;
-        xRotationFinalSpd = (_axis == 0) ? _axis : Mathf.Lerp(xRotationFinalSpd, _axis, 0.1f);
+        xRotationFinalSpd = (_axis == 0) ? _axis : Mathf.Lerp(xRotationFinalSpd, _axis, 0.08f);
         // Debug.Log($"{screenMoveX} {leftMoving} {rightMoving}");
         
         // Handles.Label(transform.position, 
@@ -142,4 +142,11 @@ public class PlayerAimState : MonoBehaviour
         // yCamRotation = Mathf.Clamp(yCamRotation, yCamRotationLimitMin, yCamRotationLimitMax);
     }
 
+    public bool TargetIsInSight() => true;
+}
+
+public interface IAimState
+{
+    Vector3 GetAimingDirection();
+    bool TargetIsInSight();
 }

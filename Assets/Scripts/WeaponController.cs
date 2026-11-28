@@ -1,14 +1,21 @@
+using System;
 using System.Collections;
+using Unity.Mathematics;
+
 // using Unity.Mathematics;
 using UnityEngine;
 
 public class WeaponController : MonoBehaviour
 {
+    enum ProjectileMode { Hitscan, Projectile }
+    
     [SerializeField] Transform AtkShootOrigin;
-    PlayerAimState _AimState;
+    IAimState _AimState;
     // [SerializeField] Vector3 AtkShootOffset;
-    [SerializeField] float AtkShootMaxRange = 200f;
+    float AtkShootMaxRange = 1000f;
     [SerializeField] LayerMask AtkHitMask;
+    [SerializeField] ProjectileMode AtkProjectileMode = ProjectileMode.Hitscan;
+    [SerializeField] GameObject AtkProjectile;
     
     [SerializeField] ParticleSystem FxHitBullet;
     [SerializeField] ParticleSystem FxMuzzleFlash;
@@ -16,25 +23,45 @@ public class WeaponController : MonoBehaviour
     
     void Awake()
     {
-        _AimState = GetComponent<PlayerAimState>();
+        _AimState = GetComponent<IAimState>();
     }
     
     public void Shoot()
     {
         Vector3 _dir = GetAtkDirection();
-        bool _hitscan = Physics.Raycast(
-            AtkShootOrigin.position, _dir, out RaycastHit _hit, AtkShootMaxRange, AtkHitMask);
-        Instantiate(FxMuzzleFlash, AtkShootOrigin.position, Quaternion.LookRotation(_dir));
         
-        if (_hitscan)
+        switch (AtkProjectileMode)
         {
-            TrailRenderer trail = Instantiate(FxBulletTrail, 
-                AtkShootOrigin.position, Quaternion.identity);
-            StartCoroutine(SpawnTrail(trail, _hit));
+            case ProjectileMode.Hitscan:
+            
+                bool _hitscan = Physics.Raycast(
+                    AtkShootOrigin.position, _dir, out RaycastHit _hit, 
+                    AtkShootMaxRange, AtkHitMask);
+                Instantiate(FxMuzzleFlash, AtkShootOrigin.position, 
+                Quaternion.LookRotation(_dir));
+                
+                if (_hitscan)
+                {
+                    TrailRenderer trail = Instantiate(FxBulletTrail, 
+                        AtkShootOrigin.position, Quaternion.identity);
+                    StartCoroutine(SpawnTrail(trail, _hit));
+                }
+            break;
+            case ProjectileMode.Projectile: 
+                Instantiate(FxMuzzleFlash, AtkShootOrigin.position, Quaternion.LookRotation(_dir));
+                
+                GameObject _getbul = Instantiate(AtkProjectile, transform.position, 
+                    Quaternion.LookRotation(_dir));
+                
+                BulProjectileController _bullet = GetComponent<BulProjectileController>();
+                _bullet.moveDir = _dir;
+                _bullet.moveSpd = 4.1f;
+            break;
         }
+        
     }
 
-    Vector3 GetAtkDirection() => _AimState.GetAimingDirection(); //transform.forward.normalized;
+    Vector3 GetAtkDirection() => _AimState.GetAimingDirection();
 
     IEnumerator SpawnTrail(TrailRenderer trail, RaycastHit hit)
     {

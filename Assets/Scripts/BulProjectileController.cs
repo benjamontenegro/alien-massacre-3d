@@ -2,9 +2,11 @@ using UnityEngine;
 
 public class BulProjectileController : MonoBehaviour
 {
-    Vector3 moveDir = Vector3.forward;
-    [SerializeField] float moveSpd;
+    public Vector3 moveDir = Vector3.forward;
+    public float moveSpd;
     Vector3 moveDirectionFinal;
+    
+    float bulLifeTimer = 10f;
     
     [SerializeField] float moveColDetectRadius;
     [SerializeField] LayerMask moveColLayer;
@@ -33,17 +35,30 @@ public class BulProjectileController : MonoBehaviour
             transform.position, moveColDetectRadius, moveColLayer);
         
         if (_collided)
-        {
-            Instantiate(FxDie, transform.position, Quaternion.identity);
-            Destroy(gameObject);
-        }
+            Die();
         
         _body.MovePosition(_body.position + moveDirectionFinal *Time.fixedDeltaTime);
+    }
+    
+    void Update()
+    {
+        bulLifeTimer -= Time.deltaTime;
+        if (bulLifeTimer <= 0)
+            Die();
     }
     
     void OnDrawGizmos()
     {
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, moveColDetectRadius);
+    }
+    
+    #region METOOS ##################################
+    #endregion
+    
+    void Die()
+    {
+        Instantiate(FxDie, transform.position, Quaternion.identity);
+        Destroy(gameObject);
     }
 }

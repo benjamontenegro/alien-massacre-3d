@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
@@ -21,6 +22,8 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
     
     CharacterController _controller;
     NavMeshAgent _navHelper;
+    IAimState _aimState;
+    WeaponController _weapon;
     
     float EntHp;
     public float GetEnemyHp() => EntHp;
@@ -48,9 +51,14 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
     Vector2 EnemyStrafeDir;
     float TimerEnemyStrafe;
     
+    float EnemyAtkInterv = 2.5f;
+    float TimerAtk;
+    
     void Awake()
     {
         _controller = GetComponent<CharacterController>();
+        _aimState = GetComponent<IAimState>();
+        
         _navHelper = GetComponent<NavMeshAgent>();
         _navHelper.updatePosition = false;
         _navHelper.updateRotation = false;
@@ -109,11 +117,11 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
     
     void OnDrawGizmos()
     {
-        Gizmos.color = Color.yellow;
-        for (int i = 0; i < _navHelper.path.corners.Length - 1; i++)
-        {
-            Gizmos.DrawLine(_navHelper.path.corners[i], _navHelper.path.corners[i + 1]);
-        }
+        // Gizmos.color = Color.yellow;
+        // for (int i = 0; i < _navHelper.path.corners.Length - 1; i++)
+        // {
+        //     Gizmos.DrawLine(_navHelper.path.corners[i], _navHelper.path.corners[i + 1]);
+        // }
         
         Vector3 _raydir = EnemyTargetPos -transform.position;
         Ray _targetray = new Ray(transform.position, _raydir.normalized *enemyDetectPlayerRange);
@@ -141,8 +149,11 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
             
             MoveVelGrav();
             
-            if (EnemyPlayerInSight && EnemyPlayerInRange && StateTimer >= 0.1f)
+            Attack(0);
+            
+            if (EnemyPlayerInSight && EnemyPlayerInRange && StateTimer >= 0.5f)
                 StateCurrent = EnemyState.Strafe;
+                
         }
         
         void MoveStrafe()
@@ -166,7 +177,9 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
             _moveVel.z = AxisDir.z *MoveGroundSpd;
             MoveVelGrav();
             
-            if ((!EnemyPlayerInSight || !EnemyPlayerInRange) && StateTimer >= 0.1f)
+            Attack(-0.7f);
+            
+            if ((!EnemyPlayerInSight || !EnemyPlayerInRange) && StateTimer >= 0.5f)
                 StateCurrent = EnemyState.Chase;
         }
         
@@ -178,15 +191,29 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
             _moveVel.z = Mathf.Lerp(_moveVel.z, 0, 0.5f);
             MoveVelGrav();
             
-            if (StateTimer >= 2f)
+            if (StateTimer >= 1f)
             {
                 StateCurrent = EnemyState.Chase;
             }
         }
         
     #endregion
+    
+    void Attack(float IntervAmount)
+    {
+        bool _canshoot = true; //_aimState.TargetIsInSight();
+        TimerAtk = (!_canshoot && TimerAtk <= 0.5f) ? 0.5f : TimerAtk -Time.deltaTime;
+        
+        if (TimerAtk <= 0)
+        {
+            Debug.Log("SHOT SOMETINH");
+            _weapon.Shoot();
+            TimerAtk = EnemyAtkInterv +Random.Range(1f, 2f) +IntervAmount;
+        }
+    }
 
-    void MoveVelGrav() => _moveVel.y = IsGrounded() ? 0f : Mathf.MoveTowards(_moveVel.y, YvelMax, GravSpd);
+    void MoveVelGrav() => _moveVel.y = IsGrounded() ? 0f 
+        : Mathf.MoveTowards(_moveVel.y, YvelMax, GravSpd);
 
     void RotateToTarget(bool toNav = false)
     {
