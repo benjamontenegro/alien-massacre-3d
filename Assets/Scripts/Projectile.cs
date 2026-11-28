@@ -64,7 +64,7 @@ public class Projectile : MonoBehaviour
     
     void Die()
     {
-        _sfx.PlayOneShot(_sfxDie);
+        AudioSource.PlayClipAtPoint(_sfxDie, transform.position);
         Instantiate(FxDie, transform.position, Quaternion.identity);
         Destroy(gameObject);
     }
