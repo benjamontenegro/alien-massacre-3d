@@ -15,9 +15,14 @@ public class Projectile : MonoBehaviour
     
     Rigidbody _body;
     
+    [SerializeField] AudioSource _sfx;
+    [SerializeField] AudioClip _sfxDie;
+    
     void Awake()
     {
         _body = GetComponent<Rigidbody>();
+        if (_sfx == null)
+            _sfx = GetComponent<AudioSource>();
     }
     
     void Start()
@@ -59,6 +64,7 @@ public class Projectile : MonoBehaviour
     
     void Die()
     {
+        _sfx.PlayOneShot(_sfxDie);
         Instantiate(FxDie, transform.position, Quaternion.identity);
         Destroy(gameObject);
     }

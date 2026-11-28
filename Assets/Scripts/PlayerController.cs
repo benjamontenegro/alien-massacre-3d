@@ -18,6 +18,10 @@ public class PlayerController : MonoBehaviour, IEntityDamage
     
     WeaponController _weaponController;
     PlayerAimState _aimController;
+    
+    [SerializeField] AudioSource _sfx;
+    [SerializeField] AudioClip _sfxShoot;
+    [SerializeField] AudioClip _sfxHurt;
 
     bool _isGrounded;
     bool _wasGrounded;
@@ -37,6 +41,8 @@ public class PlayerController : MonoBehaviour, IEntityDamage
     {
         _controller = GetComponent<CharacterController>();
         _weaponController = GetComponent<WeaponController>();
+        if (_sfx == null)
+            _sfx = GetComponent<AudioSource>();
         if (_animator == null)
             _animator = GetComponent<Animator>();
             
@@ -108,6 +114,7 @@ public class PlayerController : MonoBehaviour, IEntityDamage
         if (_atkinput)
         {
             _weaponController.Shoot();
+            _sfx.PlayOneShot(_sfxShoot);
         }
     }
     
@@ -115,6 +122,7 @@ public class PlayerController : MonoBehaviour, IEntityDamage
     {
         if (TimerEntNoDmg >= 0)
         {
+            _sfx.PlayOneShot(_sfxHurt);
             EntHp -= dmg;
             TimerEntNoDmg = -0.017f *3;
             

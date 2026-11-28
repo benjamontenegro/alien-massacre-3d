@@ -25,6 +25,9 @@ public class EnemyController : MonoBehaviour, IEntityDamage
     IAimState _aimState;
     WeaponController _weapon;
     
+    [SerializeField] AudioSource _sfx;
+    [SerializeField] AudioClip _sfxShoot;
+    
     float EntHp;
     public float GetEnemyHp() => EntHp;
     float EntHpMax = 100f;
@@ -59,6 +62,8 @@ public class EnemyController : MonoBehaviour, IEntityDamage
         _controller = GetComponent<CharacterController>();
         _aimState = GetComponent<IAimState>();
         _weapon = GetComponent<WeaponController>();
+        if (_sfx == null)
+            _sfx = GetComponent<AudioSource>();
         
         _navHelper = GetComponent<NavMeshAgent>();
         _navHelper.updatePosition = false;
@@ -207,6 +212,7 @@ public class EnemyController : MonoBehaviour, IEntityDamage
         
         if (TimerAtk <= 0)
         {
+            _sfx.PlayOneShot(_sfxShoot);
             _weapon.Shoot();
             TimerAtk = EnemyAtkInterv +Random.Range(1f, 1.5f) +IntervAmount;
         }
