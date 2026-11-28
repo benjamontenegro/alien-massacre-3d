@@ -601,7 +601,7 @@ MonoBehaviour:
   AtkProjectileMode: 1
   AtkProjectile: {fileID: 7775183371594680097, guid: 8404f2a6025cb32438f4ee55824e8597, type: 3}
   FxHitBullet: {fileID: 0}
-  FxMuzzleFlash: {fileID: 0}
+  FxMuzzleFlash: {fileID: 4641643206606600272, guid: 5a26d366b7946774396b189751d5dcbf, type: 3}
   FxBulletTrail: {fileID: 0}
 --- !u!114 &259116554
 MonoBehaviour:
@@ -615,7 +615,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf584e22d55b85e4ebb915a04f4cca4c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAimState
-  AimStartPos: {fileID: 0}
+  AimStartPos: {fileID: 821668581}
   aimSmoothSpd: 0.7
   TargetCheckLayer:
     serializedVersion: 2
@@ -1807,7 +1807,7 @@ GameObject:
   m_Component:
   - component: {fileID: 821668581}
   m_Layer: 15
-  m_Name: GameObject
+  m_Name: EnemyAimStart
   m_TagString: Untagged
   m_Icon: {fileID: 7148428337604731935, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
@@ -6302,15 +6302,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5432245047749838235, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 7.462055
+      value: 4.853554
       objectReference: {fileID: 0}
     - target: {fileID: 5432245047749838235, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.67
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5432245047749838235, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 9.797849
+      value: 10.467349
       objectReference: {fileID: 0}
     - target: {fileID: 5432245047749838235, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
       propertyPath: m_LocalRotation.w

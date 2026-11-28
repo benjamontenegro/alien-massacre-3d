@@ -1,4 +1,4 @@
-using System;
+// using System;
 using System.Collections;
 using Unity.Mathematics;
 
@@ -53,9 +53,12 @@ public class WeaponController : MonoBehaviour
                 GameObject _getbul = Instantiate(AtkProjectile, transform.position, 
                     Quaternion.LookRotation(_dir));
                 
-                BulProjectileController _bullet = GetComponent<BulProjectileController>();
-                _bullet.moveDir = _dir;
-                _bullet.moveSpd = 4.1f;
+                if (_getbul.TryGetComponent(out Projectile _bul))
+                {
+                    _bul.moveDir = _dir;
+                    _bul.moveSpd += 1.5f;
+                    _bul.moveSpdRand = 1.5f;
+                }
             break;
         }
         

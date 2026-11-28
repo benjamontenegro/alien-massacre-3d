@@ -1,10 +1,10 @@
-using Unity.VisualScripting;
+// using Unity.VisualScripting;s
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
 // using UnityEngine.Rendering;
 
-public class EnRegularController : MonoBehaviour, IEntityDamage
+public class EnemyController : MonoBehaviour, IEntityDamage
 {
     enum EnemyState {Appear, Chase, Strafe}
     
@@ -51,13 +51,14 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
     Vector2 EnemyStrafeDir;
     float TimerEnemyStrafe;
     
-    float EnemyAtkInterv = 2.5f;
+    [SerializeField] float EnemyAtkInterv = 2.5f;
     float TimerAtk;
     
     void Awake()
     {
         _controller = GetComponent<CharacterController>();
         _aimState = GetComponent<IAimState>();
+        _weapon = GetComponent<WeaponController>();
         
         _navHelper = GetComponent<NavMeshAgent>();
         _navHelper.updatePosition = false;
@@ -177,7 +178,7 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
             _moveVel.z = AxisDir.z *MoveGroundSpd;
             MoveVelGrav();
             
-            Attack(-0.7f);
+            Attack(-1.5f);
             
             if ((!EnemyPlayerInSight || !EnemyPlayerInRange) && StateTimer >= 0.5f)
                 StateCurrent = EnemyState.Chase;
@@ -201,14 +202,13 @@ public class EnRegularController : MonoBehaviour, IEntityDamage
     
     void Attack(float IntervAmount)
     {
-        bool _canshoot = true; //_aimState.TargetIsInSight();
-        TimerAtk = (!_canshoot && TimerAtk <= 0.5f) ? 0.5f : TimerAtk -Time.deltaTime;
+        bool _canshoot = _aimState.TargetIsInSight();
+        TimerAtk = (!_canshoot && TimerAtk <= 0.9f) ? 0.9f : TimerAtk -Time.deltaTime;
         
         if (TimerAtk <= 0)
         {
-            Debug.Log("SHOT SOMETINH");
             _weapon.Shoot();
-            TimerAtk = EnemyAtkInterv +Random.Range(1f, 2f) +IntervAmount;
+            TimerAtk = EnemyAtkInterv +Random.Range(1f, 1.5f) +IntervAmount;
         }
     }
 

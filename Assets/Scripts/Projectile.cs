@@ -1,9 +1,10 @@
 using UnityEngine;
 
-public class BulProjectileController : MonoBehaviour
+public class Projectile : MonoBehaviour
 {
     public Vector3 moveDir = Vector3.forward;
     public float moveSpd;
+    public float moveSpdRand = 0f;
     Vector3 moveDirectionFinal;
     
     float bulLifeTimer = 10f;
@@ -26,7 +27,7 @@ public class BulProjectileController : MonoBehaviour
         transform.eulerAngles = new Vector3(
             moveDir.y, moveDir.x, transform.eulerAngles.z);
         
-        moveDirectionFinal = moveDir *moveSpd;
+        moveDirectionFinal = moveDir *(moveSpd +Random.Range(-moveSpdRand, moveSpdRand));
     }
     
     void FixedUpdate()
