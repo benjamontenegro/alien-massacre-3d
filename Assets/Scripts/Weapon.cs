@@ -1,19 +1,21 @@
 // using System;
 using System.Collections;
-using Unity.Mathematics;
-
 // using Unity.Mathematics;
+
 using UnityEngine;
 
-public class WeaponController : MonoBehaviour
+public class Weapon : MonoBehaviour
 {
     enum ProjectileMode { Hitscan, Projectile }
     
     [SerializeField] Transform AtkShootOrigin;
     IAimState _AimState;
-    // [SerializeField] Vector3 AtkShootOffset;
-    float AtkShootMaxRange = 1000f;
+    
+    public float WeaponDamage = 7.5f;
+    float AtkShootMaxRange = 10000f;
     [SerializeField] LayerMask AtkHitMask;
+    public string TargetTag;
+    
     [SerializeField] ProjectileMode AtkProjectileMode = ProjectileMode.Hitscan;
     [SerializeField] GameObject AtkProjectile;
     
@@ -42,8 +44,14 @@ public class WeaponController : MonoBehaviour
                 
                 if (_hitscan)
                 {
+                    // LE DIO A ALGO
+                    
+                    if (_hit.collider.CompareTag(TargetTag))
+                        _hit.collider.GetComponent<Health>().TakeDamage(WeaponDamage);
+                    
                     TrailRenderer trail = Instantiate(FxBulletTrail, 
                         AtkShootOrigin.position, Quaternion.identity);
+                        
                     StartCoroutine(SpawnTrail(trail, _hit));
                 }
             break;

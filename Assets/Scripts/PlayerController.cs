@@ -4,7 +4,7 @@
 #endif
 using UnityEngine;
 
-public class PlayerController : MonoBehaviour, IEntityDamage
+public class PlayerController : MonoBehaviour
 {
     [SerializeField] float MoveGeneralFactor = 10f;
     [SerializeField] float MoveGroundSpd = 1f;
@@ -16,8 +16,9 @@ public class PlayerController : MonoBehaviour, IEntityDamage
 
     Vector3 _moveVel;
     
-    WeaponController _weaponController;
+    Weapon _weaponController;
     PlayerAimState _aimController;
+    Health _health;
     
     [SerializeField] AudioSource _sfx;
     [SerializeField] AudioClip _sfxShoot;
@@ -32,21 +33,17 @@ public class PlayerController : MonoBehaviour, IEntityDamage
     CharacterController _controller;
     [SerializeField] Animator _animator;
     
-    float EntHp;
-    public float GetPlayerHp() => EntHp;
-    float EntHpMax = 100f;
-    float TimerEntNoDmg;
-
     void Awake()
     {
         _controller = GetComponent<CharacterController>();
-        _weaponController = GetComponent<WeaponController>();
+        _weaponController = GetComponent<Weapon>();
+        _health = GetComponent<Health>();
+        
         if (_sfx == null)
             _sfx = GetComponent<AudioSource>();
         if (_animator == null)
             _animator = GetComponent<Animator>();
-            
-        EntHp = EntHpMax;
+
     }
 
     void Update()
@@ -55,7 +52,6 @@ public class PlayerController : MonoBehaviour, IEntityDamage
         AttackMain();
         
         HandleAnimations();
-        TimerEntNoDmg += Time.deltaTime;
     }
 
     void OnDrawGizmos()
@@ -116,24 +112,6 @@ public class PlayerController : MonoBehaviour, IEntityDamage
             _weaponController.Shoot();
             _sfx.PlayOneShot(_sfxShoot);
         }
-    }
-    
-    public void GetHurt(float dmg)
-    {
-        if (TimerEntNoDmg >= 0)
-        {
-            _sfx.PlayOneShot(_sfxHurt);
-            EntHp -= dmg;
-            TimerEntNoDmg = -0.017f *3;
-            
-            if (EntHp <= 0f)
-                Die();
-        }
-    }
-    
-    public void Die()
-    {
-        Destroy(gameObject);
     }
     
     #region ANIAMCIONES
@@ -212,11 +190,4 @@ public class PlayerController : MonoBehaviour, IEntityDamage
     }
 
     float AnimSign(float Float) => (Mathf.Round(Float) == 0) ? 0f : (Mathf.Abs(Float) / Float);
-}
-
-public interface IEntityDamage
-{
-    void GetHurt(float damage);
-    
-    void Die();
 }

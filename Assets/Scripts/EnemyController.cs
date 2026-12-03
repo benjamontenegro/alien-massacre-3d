@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.AI;
 // using UnityEngine.Rendering;
 
-public class EnemyController : MonoBehaviour, IEntityDamage
+public class EnemyController : MonoBehaviour
 {
     enum EnemyState {Appear, Chase, Strafe}
     
@@ -23,7 +23,10 @@ public class EnemyController : MonoBehaviour, IEntityDamage
     CharacterController _controller;
     NavMeshAgent _navHelper;
     IAimState _aimState;
-    WeaponController _weapon;
+    
+    Health _health;
+    
+    Weapon _weapon;
     
     [SerializeField] AudioSource _sfx;
     [SerializeField] AudioClip _sfxShoot;
@@ -61,7 +64,9 @@ public class EnemyController : MonoBehaviour, IEntityDamage
     {
         _controller = GetComponent<CharacterController>();
         _aimState = GetComponent<IAimState>();
-        _weapon = GetComponent<WeaponController>();
+        _weapon = GetComponent<Weapon>();
+        _health = GetComponent<Health>();
+        
         if (_sfx == null)
             _sfx = GetComponent<AudioSource>();
         
@@ -250,21 +255,4 @@ public class EnemyController : MonoBehaviour, IEntityDamage
     }
     
     // #################################################
-
-    public void Die()
-    {
-        Destroy(gameObject);
-    }
-
-    public void GetHurt(float dmg)
-    {
-        if (TimerEntNoDmg >= 0)
-        {
-            EntHp -= dmg;
-            TimerEntNoDmg = -0.017f *3;
-            
-            if (EntHp <= 0f)
-                Die();
-        }
-    }
 }

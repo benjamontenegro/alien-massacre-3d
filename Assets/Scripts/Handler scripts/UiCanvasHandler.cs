@@ -13,6 +13,7 @@ public class UiCanvasHandler : MonoBehaviour
     [SerializeField] Material IconPlayer, IconPlayerDead;
     
     PlayerController Player; // PARA LA VIDA
+    Health PlayerHp; // PARA LA VIDA
     
     void Start()
     {
@@ -20,6 +21,9 @@ public class UiCanvasHandler : MonoBehaviour
         
         if (GameStateHandler.PlayerExists)
             GameStateHandler.PlayerCurrent.TryGetComponent(out Player);
+        
+        if (Player != null)
+            Player.TryGetComponent(out PlayerHp);
     }
     
     void Update()
@@ -41,15 +45,15 @@ public class UiCanvasHandler : MonoBehaviour
     void HandleUiHp()
     {
         string _uitext = "";
-        if (!GameStateHandler.PlayerExists)
+        if (!GameStateHandler.PlayerExists || PlayerHp.IsDead)
         {
             UiPlayerIcon.material = IconPlayerDead;
-            _uitext = "RIP";
+            _uitext = "";
         }
         
         if (Player != null)
         {
-            _uitext = $"{Player.GetPlayerHp()}";
+            _uitext = $"{PlayerHp.CurrentHealth}";
         }
         
         UiHp.text = _uitext;

@@ -1,13 +1,16 @@
+using Unity.Cinemachine;
 using UnityEngine;
 
 public class Projectile : MonoBehaviour
 {
-    public Vector3 moveDir = Vector3.forward;
+    [HideInInspector] public Vector3 moveDir = Vector3.forward;
     public float moveSpd;
     public float moveSpdRand = 0f;
     Vector3 moveDirectionFinal;
     
-    float bulLifeTimer = 10f;
+    public float bulDamage = 4f;
+    public string bulTargetTag;
+    public float bulLifeTimer = 10f;
     
     [SerializeField] float moveColDetectRadius;
     [SerializeField] LayerMask moveColLayer;
@@ -41,7 +44,15 @@ public class Projectile : MonoBehaviour
             transform.position, moveColDetectRadius, moveColLayer);
         
         if (_collided)
+        {
+            Physics.SphereCast(transform.position, moveColDetectRadius, 
+                transform.forward, out RaycastHit _hit);
+            
+            if (_hit.collider.CompareTag(bulTargetTag))
+                _hit.collider.GetComponent<Health>().TakeDamage(bulDamage);
+            
             Die();
+        }
         
         _body.MovePosition(_body.position + moveDirectionFinal *Time.fixedDeltaTime);
     }
