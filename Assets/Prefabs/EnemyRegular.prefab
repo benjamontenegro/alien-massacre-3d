@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7237299605615964241}
   - component: {fileID: 4516749472390549972}
-  m_Layer: 15
+  m_Layer: 0
   m_Name: EnemyAudio
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -146,6 +146,7 @@ GameObject:
   - component: {fileID: 5634480635793571686}
   - component: {fileID: 7635613807694294414}
   - component: {fileID: 9028439219734523754}
+  - component: {fileID: 4174044575069442595}
   m_Layer: 15
   m_Name: EnemyRegular
   m_TagString: Enemy
@@ -355,18 +356,37 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponController
   AtkShootOrigin: {fileID: 4186430604926535714}
-  WeaponDamage: 7.5
+  WeaponDamage: 3
   CollideLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 17408
   TargetLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 16384
   AtkProjectileMode: 1
   AtkProjectile: {fileID: 7775183371594680097, guid: 8404f2a6025cb32438f4ee55824e8597, type: 3}
   FxHitBullet: {fileID: 0}
   FxMuzzleFlash: {fileID: 4641643206606600272, guid: 5a26d366b7946774396b189751d5dcbf, type: 3}
   FxBulletTrail: {fileID: 0}
+--- !u!114 &4174044575069442595
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5997086830178065421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0c5d3bca78c2234ebbd9d52328dd4a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  MaxHealth: 15
+  DestroyOnDeath: 1
+  IsPlayer: 0
+  sfxHurt: {fileID: 8300000, guid: f23c77630faaf17419be197194e6f531, type: 3}
+  OnDeath:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &7561178075553706024
 GameObject:
   m_ObjectHideFlags: 0
@@ -376,7 +396,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4186430604926535714}
-  m_Layer: 15
+  m_Layer: 0
   m_Name: EnemyAimStart
   m_TagString: Untagged
   m_Icon: {fileID: 7148428337604731935, guid: 0000000000000000d000000000000000, type: 0}
@@ -409,7 +429,7 @@ GameObject:
   - component: {fileID: 5829827011880145010}
   - component: {fileID: 7589440030481884702}
   - component: {fileID: 2930827363695960786}
-  m_Layer: 15
+  m_Layer: 0
   m_Name: EnemyArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}

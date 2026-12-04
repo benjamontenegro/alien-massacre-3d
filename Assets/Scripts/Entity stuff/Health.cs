@@ -11,7 +11,7 @@ public class Health : MonoBehaviour
     [SerializeField] AudioClip sfxHurt;
     
     public static event Action<Health> OnDamage;
-    public UnityEvent<Health> OnDeath;
+    public static event Action<Health> OnDeath;
     
     void Awake()
     {
