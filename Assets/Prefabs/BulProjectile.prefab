@@ -378,10 +378,15 @@ MonoBehaviour:
   moveDir: {x: 0, y: 0, z: 1}
   moveSpd: 5
   moveSpdRand: 0
+  bulDamage: 4
+  bulLifeTimer: 10
   moveColDetectRadius: 0.5
-  moveColLayer:
+  CollideLayer:
     serializedVersion: 2
-    m_Bits: 17408
+    m_Bits: 0
+  TargetLayer:
+    serializedVersion: 2
+    m_Bits: 0
   FxDie: {fileID: 4641643206606600272, guid: 5a26d366b7946774396b189751d5dcbf, type: 3}
   _sfx: {fileID: 0}
   _sfxDie: {fileID: 8300000, guid: 551240829ee1f2d46aff7f90bb818d58, type: 3}

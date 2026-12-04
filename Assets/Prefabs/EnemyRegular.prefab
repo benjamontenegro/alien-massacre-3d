@@ -355,7 +355,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponController
   AtkShootOrigin: {fileID: 4186430604926535714}
-  AtkHitMask:
+  WeaponDamage: 7.5
+  CollideLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  TargetLayer:
     serializedVersion: 2
     m_Bits: 0
   AtkProjectileMode: 1

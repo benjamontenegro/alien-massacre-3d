@@ -910,7 +910,7 @@ AudioListener:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
-  m_Enabled: 0
+  m_Enabled: 1
 --- !u!20 &330585545
 Camera:
   m_ObjectHideFlags: 0
@@ -1490,46 +1490,6 @@ MonoBehaviour:
       x: 1
       y: 1
       z: 1
---- !u!1 &520565501
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 520565502}
-  - component: {fileID: 520565503}
-  m_Layer: 0
-  m_Name: CAM LISTENER
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &520565502
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 520565501}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1509613056}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!81 &520565503
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 520565501}
-  m_Enabled: 1
 --- !u!1 &657399933
 GameObject:
   m_ObjectHideFlags: 0
@@ -3570,6 +3530,7 @@ GameObject:
   - component: {fileID: 1509613058}
   - component: {fileID: 1509613059}
   - component: {fileID: 1509613060}
+  - component: {fileID: 1509613063}
   - component: {fileID: 1509613061}
   - component: {fileID: 1509613062}
   m_Layer: 14
@@ -3618,7 +3579,6 @@ Transform:
   - {fileID: 718978038}
   - {fileID: 543450651912830756}
   - {fileID: 1641657707}
-  - {fileID: 520565502}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!143 &1509613057
@@ -3715,9 +3675,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponController
   AtkShootOrigin: {fileID: 985933969}
-  AtkHitMask:
+  WeaponDamage: 5
+  CollideLayer:
     serializedVersion: 2
     m_Bits: 33792
+  TargetLayer:
+    serializedVersion: 2
+    m_Bits: 32768
   AtkProjectileMode: 0
   AtkProjectile: {fileID: 0}
   FxHitBullet: {fileID: 4641643206606600272, guid: 5a26d366b7946774396b189751d5dcbf, type: 3}
@@ -3761,6 +3725,25 @@ MonoBehaviour:
   - m_Rig: {fileID: 2016306000}
     m_Active: 1
   m_Effectors: []
+--- !u!114 &1509613063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1509613052}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0c5d3bca78c2234ebbd9d52328dd4a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  MaxHealth: 20
+  DestroyOnDeath: 1
+  IsPlayer: 1
+  sfxHurt: {fileID: 8300000, guid: f23c77630faaf17419be197194e6f531, type: 3}
+  OnDeath:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1529917540
 GameObject:
   m_ObjectHideFlags: 0
@@ -3883,7 +3866,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1641657707}
   - component: {fileID: 1641657708}
-  m_Layer: 14
+  m_Layer: 0
   m_Name: PlayerAudio
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7098,6 +7081,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 5084763712847938978, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5432245047749838235, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
       propertyPath: m_LocalPosition.x
       value: 4.853554
@@ -7146,11 +7133,66 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7561178075553706024, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7895572978388696852, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9028439219734523754, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
+      propertyPath: TargetTag
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 9028439219734523754, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
+      propertyPath: WeaponDamage
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 9028439219734523754, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
+      propertyPath: AtkHitMask.m_Bits
+      value: 16384
+      objectReference: {fileID: 0}
+    - target: {fileID: 9028439219734523754, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
+      propertyPath: TargetLayer.m_Bits
+      value: 16384
+      objectReference: {fileID: 0}
+    - target: {fileID: 9028439219734523754, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
+      propertyPath: CollideLayer.m_Bits
+      value: 17408
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5997086830178065421, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7103263387557418760}
   m_SourcePrefab: {fileID: 100100000, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
+--- !u!1 &7103263387557418759 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5997086830178065421, guid: cfe5c7b2c0517714bb3731460f9a38d8, type: 3}
+  m_PrefabInstance: {fileID: 7103263387557418758}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7103263387557418760
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7103263387557418759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0c5d3bca78c2234ebbd9d52328dd4a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  MaxHealth: 15
+  DestroyOnDeath: 1
+  IsPlayer: 0
+  sfxHurt: {fileID: 8300000, guid: f23c77630faaf17419be197194e6f531, type: 3}
+  OnDeath:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &7138560358277880955
 GameObject:
   m_ObjectHideFlags: 0

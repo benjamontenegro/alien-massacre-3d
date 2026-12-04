@@ -5,9 +5,9 @@ using UnityEngine.Events;
 public class Health : MonoBehaviour
 {
     public float CurrentHealth { get; private set;}
-    float MaxHealth = 20f;
-    bool DestroyOnDeath = false;
-    bool IsPlayer;
+    [SerializeField] float MaxHealth = 20f;
+    [SerializeField] bool DestroyOnDeath = false;
+    [SerializeField] bool IsPlayer;
     [SerializeField] AudioClip sfxHurt;
     
     public static event Action<Health> OnDamage;
@@ -24,7 +24,7 @@ public class Health : MonoBehaviour
         if (Amount <= 0f)
             return;
         
-        AudioSource.PlayClipAtPoint(sfxHurt, transform.position, 0.4f);
+        AudioSource.PlayClipAtPoint(sfxHurt, transform.position, 1.5f);
         CurrentHealth = Mathf.Clamp(
             CurrentHealth -Amount, 0f, MaxHealth);
         

@@ -9,12 +9,12 @@ public class Weapon : MonoBehaviour
     enum ProjectileMode { Hitscan, Projectile }
     
     [SerializeField] Transform AtkShootOrigin;
+    float AtkShootMaxRange = float.MaxValue;
     IAimState _AimState;
     
     public float WeaponDamage = 7.5f;
-    float AtkShootMaxRange = 10000f;
-    [SerializeField] LayerMask AtkHitMask;
-    public string TargetTag;
+    public LayerMask CollideLayer;
+    public LayerMask TargetLayer;
     
     [SerializeField] ProjectileMode AtkProjectileMode = ProjectileMode.Hitscan;
     [SerializeField] GameObject AtkProjectile;
@@ -35,19 +35,20 @@ public class Weapon : MonoBehaviour
         switch (AtkProjectileMode)
         {
             case ProjectileMode.Hitscan:
-            
-                bool _hitscan = Physics.Raycast(
-                    AtkShootOrigin.position, _dir, out RaycastHit _hit, 
-                    AtkShootMaxRange, AtkHitMask);
+                
+                bool _collided = Physics.Raycast(AtkShootOrigin.position, 
+                    _dir, out RaycastHit _hit, AtkShootMaxRange, CollideLayer);
+                
                 Instantiate(FxMuzzleFlash, AtkShootOrigin.position, 
                 Quaternion.LookRotation(_dir));
                 
-                if (_hitscan)
+                if (_collided) // LE DIO A ALGO   
                 {
-                    // LE DIO A ALGO
-                    
-                    if (_hit.collider.CompareTag(TargetTag))
-                        _hit.collider.GetComponent<Health>().TakeDamage(WeaponDamage);
+                    if (Physics.Raycast(AtkShootOrigin.position, _dir, 
+                        out RaycastHit _hitenemy, AtkShootMaxRange, TargetLayer))
+                    {
+                        _hitenemy.collider.GetComponent<Health>().TakeDamage(WeaponDamage);
+                    }           
                     
                     TrailRenderer trail = Instantiate(FxBulletTrail, 
                         AtkShootOrigin.position, Quaternion.identity);
@@ -63,6 +64,8 @@ public class Weapon : MonoBehaviour
                 
                 if (_getbul.TryGetComponent(out Projectile _bul))
                 {
+                    _bul.TargetLayer = TargetLayer;
+                    _bul.CollideLayer = CollideLayer;
                     _bul.moveDir = _dir;
                     _bul.moveSpd += 1.5f;
                     _bul.moveSpdRand = 1.5f;
