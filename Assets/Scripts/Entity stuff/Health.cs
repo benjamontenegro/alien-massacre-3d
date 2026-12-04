@@ -30,7 +30,7 @@ public class Health : MonoBehaviour
         
         if (CurrentHealth <= 0f)
         {
-            Debug.Log("MUELTO");
+            // Debug.Log("MUELTO");
             Die();
         }
     }

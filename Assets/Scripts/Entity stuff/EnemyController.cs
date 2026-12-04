@@ -1,5 +1,5 @@
 // using Unity.VisualScripting;s
-using UnityEditor;
+// using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
 // using UnityEngine.Rendering;
@@ -142,7 +142,7 @@ public class EnemyController : MonoBehaviour
         Gizmos.color = Color.gray;
         
         Gizmos.DrawWireSphere(transform.position, enemyDetectPlayerRange);
-        Handles.Label(transform.position, $"STATE {StateCurrent} \nTIME {StateTimer}");
+        // Handles.Label(transform.position, $"STATE {StateCurrent} \nTIME {StateTimer}");
     }
     
     #region METODOS #########################################

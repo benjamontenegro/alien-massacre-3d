@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class TUtorialUiDestroy : MonoBehaviour
+public class TutorialUiDestroy : MonoBehaviour
 {
     float UiDestroyTimer = 0.3f;
     bool UiDestroyActive = false;
