@@ -8,10 +8,13 @@ public class GameStateHandler : MonoBehaviour
     public static GameObject PlayerCurrent;
     // public static PlayerController PlayerControllerCurrent;
     public static bool PlayerExists = true;
-    public float GameTime;
+    [HideInInspector] public float GameTime;
 
     void Awake()
     {
+        // !!!!!!!!! DESACTIVE EL ANISO FILTERING
+        QualitySettings.anisotropicFiltering = AnisotropicFiltering.Disable;   
+        
         if (PlayerCurrent == null)
             PlayerCurrent = GetPlayerInScene();
         PlayerExists = PlayerCurrent != null;
