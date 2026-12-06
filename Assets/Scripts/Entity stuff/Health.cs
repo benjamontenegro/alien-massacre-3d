@@ -6,6 +6,7 @@ public class Health : MonoBehaviour
 {
     public float CurrentHealth { get; private set;}
     [SerializeField] float MaxHealth = 20f;
+    public float GetMaxHealth { get => MaxHealth;}
     [SerializeField] bool DestroyOnDeath = false;
     [SerializeField] bool IsPlayer;
     [SerializeField] AudioClip sfxHurt;

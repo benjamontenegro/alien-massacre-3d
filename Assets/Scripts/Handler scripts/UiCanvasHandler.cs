@@ -5,12 +5,16 @@ using UnityEngine.UI;
 
 public class UiCanvasHandler : MonoBehaviour
 {
+    [Header("MIRA")]
     [SerializeField] Canvas UiCanvas;
     [SerializeField] RectTransform UiCrosshairTransform;
     
+    [Header("SALUD Y ICONOS")]
     [SerializeField] TextMeshProUGUI UiHp;
     [SerializeField] Image UiPlayerIcon;
     [SerializeField] Material IconPlayer, IconPlayerDead;
+    [SerializeField] Image UiHealthBar;
+    
     
     PlayerController Player; // PARA LA VIDA
     Health PlayerHp; // PARA LA VIDA
@@ -49,11 +53,15 @@ public class UiCanvasHandler : MonoBehaviour
         {
             UiPlayerIcon.material = IconPlayerDead;
             _uitext = "";
+            UiHealthBar.fillAmount = 0;
         }
         
         if (Player != null)
         {
+            float _hpfill = PlayerHp.CurrentHealth /PlayerHp.GetMaxHealth;
+            
             _uitext = $"{PlayerHp.CurrentHealth}";
+            UiHealthBar.fillAmount = _hpfill;
         }
         
         UiHp.text = _uitext;

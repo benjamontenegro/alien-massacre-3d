@@ -4,10 +4,7 @@ public class UiWorldBillboard : MonoBehaviour
 {
   private Camera mainCamera;
 
-    void Start()
-    {
-        mainCamera = Camera.main;
-    }
+    void Start() => mainCamera = Camera.main;
 
     void LateUpdate()
     {

@@ -2,10 +2,9 @@
 using System.Collections.Generic;
 using TMPro;
 
-// using UnityEditor;
 using UnityEngine;
 using UnityEngine.Events;
-// using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class GameSpawner : MonoBehaviour
 {
@@ -29,6 +28,7 @@ public class GameSpawner : MonoBehaviour
     string WaveText;
     [SerializeField] Canvas UiCanvas;
     [SerializeField] TextMeshProUGUI UiWaveText;
+    [SerializeField] RawImage UiWaveIcon;
     
     public float spawnTimer;
     [SerializeField] float spawnTimeInterval;
@@ -139,6 +139,8 @@ public class GameSpawner : MonoBehaviour
         if (UiCanvas != null)
         {
             UiWaveText.text = WaveText;
+            
+            UiWaveIcon.enabled = WaveIsActive;
         }
     }
     

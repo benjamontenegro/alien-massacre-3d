@@ -1,6 +1,7 @@
 using System;
-using TMPro;
+// using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class TriggerActivatePlate : MonoBehaviour
 {
@@ -10,7 +11,8 @@ public class TriggerActivatePlate : MonoBehaviour
     float TriggerCoold;
     [SerializeField] LayerMask TriggerCollideMask;
     
-    // [SerializeField] Canvas UiCanvas;
+    [SerializeField] Canvas UiCanvas;
+    [SerializeField] Image UiTriggerProgress;
     
     public static event Action<TriggerActivatePlate> OnPlateTriggered;
     
@@ -39,5 +41,25 @@ public class TriggerActivatePlate : MonoBehaviour
         }
         
         TriggerCoold -= Time.deltaTime;
+        
+        UpdateUi();
+    }
+    
+    
+    void UpdateUi()
+    {
+        if (UiCanvas != null)
+        {
+            if (GameSpawner.WaveActive)
+            {
+                UiTriggerProgress.enabled = false;
+            }
+            else
+            {
+                float _fill = TriggerHoldTime /TriggerHoldTimeMax;
+                UiTriggerProgress.enabled = true;
+                UiTriggerProgress.fillAmount = _fill;
+            }
+        }
     }
 }
