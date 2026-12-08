@@ -1,4 +1,4 @@
-using Unity.Cinemachine;
+// using Unity.Cinemachine;
 using UnityEngine;
 
 public class Projectile : MonoBehaviour
@@ -8,6 +8,11 @@ public class Projectile : MonoBehaviour
     public float moveSpdRand = 0f;
     Vector3 moveDirectionFinal;
     
+    [SerializeField] float gravSpd = 0f;
+    [SerializeField] float gravSpdMax = 0f;
+    
+    Vector3 _velocity;
+    
     public float bulDamage = 4f;
     // public string bulTargetTag;
     public float bulLifeTimer = 10f;
@@ -15,6 +20,10 @@ public class Projectile : MonoBehaviour
     [SerializeField] float moveColDetectRadius;
     public LayerMask CollideLayer;
     public LayerMask TargetLayer;
+    // [SerializeField] bool bulSpawnOnDeath;
+    // [HideInInspector]
+    [SerializeField] GameObject SpawnDead;
+    
     [SerializeField] ParticleSystem FxDie;
     
     Rigidbody _body;
@@ -37,6 +46,7 @@ public class Projectile : MonoBehaviour
             moveDir.y, moveDir.x, transform.eulerAngles.z);
         
         moveDirectionFinal = moveDir *(moveSpd +Random.Range(-moveSpdRand, moveSpdRand));
+        _velocity = moveDirectionFinal;
     }
     
     void FixedUpdate()
@@ -61,7 +71,10 @@ public class Projectile : MonoBehaviour
             Die();
         }
         
-        _body.MovePosition(_body.position + moveDirectionFinal *Time.fixedDeltaTime);
+        _velocity.y = Mathf.MoveTowards(_velocity.y, 
+            _velocity.y += gravSpdMax, gravSpd *Time.fixedDeltaTime);
+        
+        _body.MovePosition(_body.position + _velocity *Time.fixedDeltaTime);
     }
     
     Collider GetCollision(Collider[] hitlist)
@@ -103,8 +116,16 @@ public class Projectile : MonoBehaviour
     
     void Die()
     {
-        AudioSource.PlayClipAtPoint(_sfxDie, transform.position);
+        if (_sfxDie != null)
+            AudioSource.PlayClipAtPoint(_sfxDie, transform.position);
         Instantiate(FxDie, transform.position, Quaternion.identity);
+        
+        if (SpawnDead != null)
+        {
+            GameObject _spawn = Instantiate(SpawnDead, 
+                transform.position, Quaternion.identity);
+        }
+        
         Destroy(gameObject);
     }
 }

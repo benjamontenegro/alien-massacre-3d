@@ -27,14 +27,20 @@ public class GameStateHandler : MonoBehaviour
         
         PlayerCurrent = GetPlayerInScene();
         PlayerExists = PlayerCurrent != null;
-        // PlayerControllerCurrent = GetPlayerControllerFromPlayer();
         
         if (Keyboard.current.rKey.wasPressedThisFrame)
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            GameReset();
         
-        // if (Keyboard.current.tabKey.wasPressedThisFrame)
-        //     Debug.Log($"PLAYER IS ALIVE? {PlayerExists}");
     }
 
     GameObject GetPlayerInScene() => GameObject.FindWithTag("Player");
+    
+    #region METODOS ###############################
+    #endregion
+    
+    public void GameReset()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+    
 }

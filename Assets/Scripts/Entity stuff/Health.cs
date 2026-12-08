@@ -4,11 +4,12 @@ using UnityEngine.Events;
 
 public class Health : MonoBehaviour
 {
-    public float CurrentHealth { get; private set;}
+    public float CurrentHealth { get; private set; }
     [SerializeField] float MaxHealth = 20f;
-    public float GetMaxHealth { get => MaxHealth;}
+    public float GetMaxHealth { get => MaxHealth; }
     [SerializeField] bool DestroyOnDeath = false;
     [SerializeField] bool IsPlayer;
+    public bool IsPlayerHealth { get => IsPlayer; }
     [SerializeField] AudioClip sfxHurt;
     
     public static event Action<Health> OnDamage;

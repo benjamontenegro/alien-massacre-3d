@@ -140,7 +140,6 @@ GameObject:
   - component: {fileID: 5432245047749838235}
   - component: {fileID: 7516835257016356708}
   - component: {fileID: 8293060708246429922}
-  - component: {fileID: 7978618618663985472}
   - component: {fileID: 3958067110669387550}
   - component: {fileID: 2592695757812088016}
   - component: {fileID: 5634480635793571686}
@@ -228,29 +227,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!136 &7978618618663985472
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5997086830178065421}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.5
-  m_Height: 2
-  m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!143 &3958067110669387550
 CharacterController:
   m_ObjectHideFlags: 0
@@ -384,9 +360,6 @@ MonoBehaviour:
   DestroyOnDeath: 1
   IsPlayer: 0
   sfxHurt: {fileID: 8300000, guid: f23c77630faaf17419be197194e6f531, type: 3}
-  OnDeath:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!1 &7561178075553706024
 GameObject:
   m_ObjectHideFlags: 0
