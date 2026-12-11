@@ -1,6 +1,4 @@
-// using Unity.VisualScripting;s
-// using UnityEditor;
-// using Unity.VisualScripting;
+
 using UnityEngine;
 using UnityEngine.AI;
 // using UnityEngine.Rendering;
@@ -9,7 +7,7 @@ public class EnemyController : MonoBehaviour
 {
     enum EnemyState {NULL = -1, Appear, Chase, Strafe, Attack, Idle}
     
-    [SerializeField] float MoveGeneralFactor = 10f;
+    float MoveGeneralFactor = 10f;
     [SerializeField] float MoveGroundSpd = 0.5f;
     Vector3 MoveDir;
     [SerializeField] float GravSpd = 0.1f;
@@ -40,7 +38,7 @@ public class EnemyController : MonoBehaviour
     Transform EnemyTarget;
     bool EnemyTargetExists;
     Vector3 EnemyTargetPos;
-    LayerMask EnemyTargetLayer;
+    // LayerMask EnemyTargetLayer;
     float EnemyTargetRange;
     
     float TimerEnemyTargetPath;
@@ -81,8 +79,8 @@ public class EnemyController : MonoBehaviour
     void Start()
     {
         EnemyTarget = GameStateHandler.PlayerCurrent.transform;
-        if (EnemyTarget != null)
-            EnemyTargetLayer = 1 << EnemyTarget.gameObject.layer;
+        // if (EnemyTarget != null)
+        //     EnemyTargetLayer = 1 << EnemyTarget.gameObject.layer;
         // Debug.Log($"TIENE JUGADOR?? {EnemyTarget}");
     }
     
@@ -102,8 +100,6 @@ public class EnemyController : MonoBehaviour
             EnemyPlayerInSight = _sight && _hit.collider.CompareTag("Player"); 
             // REVISAR SI ENTRE EL JUGADOR Y ESTO HAY UN OBSTACULO
             
-            // EnemyPlayerInRange = Physics.CheckSphere(
-            //     transform.position, enemyStrafePlayerRange, EnemyTargetLayer); 
             EnemyPlayerInRange = EnemyTargetRange <= enemyStrafePlayerRange;
             // ESTA CERCA DE EL?
             
