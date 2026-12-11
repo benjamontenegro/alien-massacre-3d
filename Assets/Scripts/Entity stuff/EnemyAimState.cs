@@ -3,14 +3,13 @@ using UnityEngine;
 public class EnemyAimState : MonoBehaviour, IAimState
 {
     Transform AimTarget;
-    [SerializeField] Transform AimStartPos;
     Vector3 AimTargetPos;
-    Vector3 AimDir;
-    [SerializeField] float aimSmoothSpd = 0.3f;
+    [SerializeField] Transform AimStartPos;
     
+    float aimSmoothSpd = 0.5f;
     bool TargetExists;
-    [SerializeField] LayerMask TargetCheckLayer;
     bool AimTargetInSight;
+    [SerializeField] LayerMask TargetCheckLayer;
     
     void Start()
     {
@@ -26,7 +25,7 @@ public class EnemyAimState : MonoBehaviour, IAimState
         {
             AimTargetPos = Vector3.Lerp(AimTargetPos, 
                 AimTarget.position, aimSmoothSpd);
-            AimDir = AimTargetPos - AimStartPos.position;
+            Vector3 AimDir = AimTargetPos - AimStartPos.position;
             
             bool _sight = Physics.Raycast(
                 AimStartPos.position, AimDir, out RaycastHit _hit, TargetCheckLayer);
@@ -35,7 +34,8 @@ public class EnemyAimState : MonoBehaviour, IAimState
         }
     }
 
-    public Vector3 GetAimingDirection() => AimDir.normalized;
+    public Vector3 GetAimingDirection() => Vector3.Normalize(
+        AimTargetPos - AimStartPos.position);
 
     public bool TargetIsInSight() => AimTargetInSight;
 }

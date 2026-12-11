@@ -6,17 +6,17 @@ using UnityEngine.AI;
 
 public class EnemyController : MonoBehaviour
 {
-    enum EnemyState {Appear, Chase, Strafe, Attack}
+    enum EnemyState {Appear, Chase, Strafe, Attack, Idle}
     
     [SerializeField] float MoveGeneralFactor = 10f;
     [SerializeField] float MoveGroundSpd = 0.5f;
-    Vector3 AxisDir;
+    Vector3 MoveDir;
     [SerializeField] float GravSpd = 0.1f;
     [SerializeField] float YvelMax = -2.7f;
     
     Vector3 _moveVel;
     
-    [SerializeField] float _groundCheckYOffset = 0.77f;
+    [SerializeField] float _groundCheckYOffset = 0.5f;
     [SerializeField] LayerMask groundLayers;
     Vector3 _groundCheckPos;
     
@@ -40,13 +40,14 @@ public class EnemyController : MonoBehaviour
     bool EnemyTargetExists;
     Vector3 EnemyTargetPos;
     LayerMask EnemyTargetLayer;
+    float EnemyTargetRange;
     
     float TimerEnemyTargetPath;
-    [SerializeField] float EnemyTargetPathInterv;
+    float EnemyTargetPathInterv = 1.5f;
     
     bool EnemyPlayerInSight;
     bool EnemyPlayerInRange;
-    [SerializeField] float enemyDetectPlayerRange = 4f;
+    [SerializeField] float enemyStrafePlayerRange = 4f;
     [SerializeField] float enemyRetreatPlayerRange = 0.5f;
     [SerializeField] LayerMask EnemySightTargetLayer;
     
@@ -82,9 +83,11 @@ public class EnemyController : MonoBehaviour
     void Update()
     {    
         EnemyTargetExists = EnemyTarget != null;
+        
         if (EnemyTargetExists) // UPDATE TARGET STATS
         {
             EnemyTargetPos = EnemyTarget.position;
+            EnemyTargetRange = Vector3.Magnitude(transform.position - EnemyTargetPos);
             
             bool _sight = Physics.Raycast(
                 transform.position, EnemyTargetPos -transform.position,
@@ -93,26 +96,20 @@ public class EnemyController : MonoBehaviour
             EnemyPlayerInSight = _sight && _hit.collider.CompareTag("Player"); 
             // REVISAR SI ENTRE EL JUGADOR Y ESTO HAY UN OBSTACULO
             
-            EnemyPlayerInRange = Physics.CheckSphere(
-                transform.position, enemyDetectPlayerRange, EnemyTargetLayer); 
+            // EnemyPlayerInRange = Physics.CheckSphere(
+            //     transform.position, enemyStrafePlayerRange, EnemyTargetLayer); 
+            EnemyPlayerInRange = EnemyTargetRange <= enemyStrafePlayerRange;
             // ESTA CERCA DE EL?
-        }
-        
-        // PATHFINDEAR CUANDO NO ENCUENTRA A SU OBJETIVO
-        TimerEnemyTargetPath -= Time.deltaTime;
-        
-        if (!EnemyPlayerInSight && TimerEnemyTargetPath < 0)
-        {
-            _navHelper.Warp(transform.position);
-            _navHelper.SetDestination(EnemyTargetPos);
-            TimerEnemyTargetPath = EnemyTargetPathInterv;
+            
+            // BUSCAR AL JUGADOR
+            DoPathfinding();
         }
         
         // ESTADO/COMPORTAMIENTO
         ManageStateMachine();
         switch (StateCurrent)
         {
-            case EnemyState.Appear: MoveAppear(); break;
+            case EnemyState.Appear: default: MoveAppear(); break;
             case EnemyState.Chase: MoveChase(); break;
             case EnemyState.Strafe: MoveStrafe(); break;
         }
@@ -129,79 +126,97 @@ public class EnemyController : MonoBehaviour
         // }
         
         Vector3 _raydir = EnemyTargetPos -transform.position;
-        Ray _targetray = new Ray(transform.position, _raydir.normalized *enemyDetectPlayerRange);
+        Ray _targetray = new Ray(transform.position, _raydir.normalized *enemyStrafePlayerRange);
         
         Gizmos.color = EnemyPlayerInSight ? Color.red : Color.orange;
         Gizmos.DrawRay(_targetray);
-        Gizmos.color = Color.gray;
         
-        Gizmos.DrawWireSphere(transform.position, enemyDetectPlayerRange);
+        Gizmos.color = Color.gray;
+        Gizmos.DrawWireSphere(transform.position, enemyStrafePlayerRange);
+        Gizmos.color = Color.darkGray;
+        Gizmos.DrawWireSphere(transform.position, enemyRetreatPlayerRange);
         // Handles.Label(transform.position, $"STATE {StateCurrent} \nTIME {StateTimer}");
     }
     
     #region METODOS #########################################
     #endregion
     
-    #region ESTADOS 
-        void MoveChase()
+    #region ESTADOS
+    // # # # # # # # # # # # # # # # # # # # # # # # # 
+    // # # # # # # # # # # # # # # # # # # # # # # # # 
+    
+    void MoveChase()
+    {
+        float _mspd = MoveGroundSpd;
+        RotateToTarget(!EnemyPlayerInSight);
+        
+        MoveDir = transform.forward;
+        
+        if (EnemyTargetRange < enemyRetreatPlayerRange)
+            _mspd = -MoveGroundSpd;
+        
+        _moveVel.x = MoveDir.x *_mspd;
+        _moveVel.z = MoveDir.z *_mspd;
+        
+        MoveVelGrav();
+        
+        Attack(0);
+        
+        if (EnemyPlayerInSight && EnemyPlayerInRange && StateTimer >= 0.5f)
+            StateCurrent = EnemyState.Strafe;
+    }
+    
+    void MoveStrafe()
+    {             
+        float _mspd = MoveGroundSpd;
+        RotateToTarget();
+        
+        TimerEnemyStrafe -= Time.deltaTime;
+        if (TimerEnemyStrafe < 0)
         {
-            RotateToTarget(!EnemyPlayerInSight);
-            
-            AxisDir = transform.forward;
-            
-            _moveVel.x = AxisDir.x *MoveGroundSpd;
-            _moveVel.z = AxisDir.z *MoveGroundSpd;
-            
-            MoveVelGrav();
-            
-            Attack(0);
-            
-            if (EnemyPlayerInSight && EnemyPlayerInRange && StateTimer >= 0.5f)
-                StateCurrent = EnemyState.Strafe;
-                
+            TimerEnemyStrafe = Random.Range(0.5f, 2f);
+            EnemyStrafeDir = new Vector2(
+                1f *Mathf.Sign(Random.Range(-0.9f, 0.9f)),
+                Random.Range(-0.5f, 0.5f)
+            );
         }
         
-        void MoveStrafe()
-        {             
-            RotateToTarget();
-            
-            TimerEnemyStrafe -= Time.deltaTime;
-            if (TimerEnemyStrafe < 0)
-            {
-                TimerEnemyStrafe = Random.Range(0.5f, 2f);
-                EnemyStrafeDir = new Vector2(
-                    1f *Mathf.Sign(Random.Range(-0.9f, 0.9f)),
-                    Random.Range(-0.5f, 0.5f)
-                );
-            }
-            
-            EnemyStrafeDir = Vector2.Lerp(EnemyStrafeDir, Vector2.zero, 0.02f);
-            AxisDir = (transform.forward *EnemyStrafeDir.y) + (transform.right *EnemyStrafeDir.x);
-            
-            _moveVel.x = AxisDir.x *MoveGroundSpd;
-            _moveVel.z = AxisDir.z *MoveGroundSpd;
-            MoveVelGrav();
-            
-            Attack(-1.5f);
-            
-            if ((!EnemyPlayerInSight || !EnemyPlayerInRange) && StateTimer >= 0.5f)
-                StateCurrent = EnemyState.Chase;
-        }
+        EnemyStrafeDir = Vector2.Lerp(EnemyStrafeDir, Vector2.zero, 0.02f);
+        MoveDir = (transform.forward *EnemyStrafeDir.y) + (transform.right *EnemyStrafeDir.x);
         
-        void MoveAppear()
+        if (EnemyTargetRange < enemyRetreatPlayerRange)
         {
-            AxisDir = transform.forward;
-            
-            _moveVel.x = Mathf.Lerp(_moveVel.x, 0, 0.5f);
-            _moveVel.z = Mathf.Lerp(_moveVel.z, 0, 0.5f);
-            MoveVelGrav();
-            
-            if (StateTimer >= 1f)
-            {
-                StateCurrent = EnemyState.Chase;
-            }
+            _mspd = -MoveGroundSpd;
+            MoveDir = transform.forward;
         }
         
+        _moveVel.x = MoveDir.x *_mspd;
+        _moveVel.z = MoveDir.z *_mspd;
+        
+        MoveVelGrav();
+        
+        Attack(-1.5f);
+        
+        if ((!EnemyPlayerInSight || !EnemyPlayerInRange) && StateTimer >= 0.5f)
+            StateCurrent = EnemyState.Chase;
+    }
+    
+    void MoveAppear()
+    {
+        MoveDir = transform.forward;
+        
+        _moveVel.x = Mathf.Lerp(_moveVel.x, 0, 0.5f);
+        _moveVel.z = Mathf.Lerp(_moveVel.z, 0, 0.5f);
+        MoveVelGrav();
+        
+        if (StateTimer >= 1f)
+        {
+            StateCurrent = EnemyState.Chase;
+        }
+    }
+    
+    // # # # # # # # # # # # # # # # # # # # # # # # # 
+    // # # # # # # # # # # # # # # # # # # # # # # # # 
     #endregion
     
     void Attack(float IntervAmount)
@@ -239,6 +254,19 @@ public class EnemyController : MonoBehaviour
     {
         _groundCheckPos = transform.position +Vector3.down *_groundCheckYOffset;
         return Physics.CheckSphere(_groundCheckPos, _controller.radius, groundLayers);
+    }
+    
+    void DoPathfinding()
+    {
+        // PATHFINDEAR CUANDO NO ENCUENTRA A SU OBJETIVO
+        TimerEnemyTargetPath -= Time.deltaTime;
+        
+        if (!EnemyPlayerInSight && TimerEnemyTargetPath < 0)
+        {
+            _navHelper.Warp(transform.position);
+            _navHelper.SetDestination(EnemyTargetPos);
+            TimerEnemyTargetPath = EnemyTargetPathInterv;
+        }
     }
     
     void ManageStateMachine()

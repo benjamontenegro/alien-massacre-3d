@@ -7639,8 +7639,8 @@ MonoBehaviour:
     m_Bits: 1024
   _sfx: {fileID: 3754224587859293774}
   _sfxShoot: {fileID: 8300000, guid: 9b5824d9c18839d449fb68fc1500fefe, type: 3}
-  EnemyTargetPathInterv: 1.5
-  enemyDetectPlayerRange: 8.5
+  enemyStrafePlayerRange: 4
+  enemyRetreatPlayerRange: 2.5
   EnemySightTargetLayer:
     serializedVersion: 2
     m_Bits: 17408
@@ -9038,7 +9038,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAimState
   AimStartPos: {fileID: 3507785816898154424}
-  aimSmoothSpd: 0.7
   TargetCheckLayer:
     serializedVersion: 2
     m_Bits: 17408

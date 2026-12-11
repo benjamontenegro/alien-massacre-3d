@@ -75,7 +75,7 @@ public class Weapon : MonoBehaviour
         
     }
 
-    Vector3 GetAtkDirection() => _AimState.GetAimingDirection();
+    Vector3 GetAtkDirection() => _AimState.AimingDirection;
 
     IEnumerator SpawnTrail(TrailRenderer trail, RaycastHit hit)
     {
