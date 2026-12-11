@@ -70,8 +70,8 @@ public class Weapon : MonoBehaviour
                     _bul.TargetLayer = TargetLayer;
                     _bul.CollideLayer = CollideLayer;
                     _bul.moveDir = _dir;
-                    _bul.moveSpd += 1.5f;
-                    _bul.moveSpdRand = 1.5f;
+                    // _bul.moveSpd += 1.5f;
+                    // _bul.moveSpdRand = 1.5f;
                 }
             break;
         }

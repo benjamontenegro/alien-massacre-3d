@@ -1,12 +1,13 @@
 // using Unity.VisualScripting;s
 // using UnityEditor;
+// using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 // using UnityEngine.Rendering;
 
 public class EnemyController : MonoBehaviour
 {
-    enum EnemyState {Appear, Chase, Strafe, Attack, Idle}
+    enum EnemyState {NULL = -1, Appear, Chase, Strafe, Attack, Idle}
     
     [SerializeField] float MoveGeneralFactor = 10f;
     [SerializeField] float MoveGroundSpd = 0.5f;
@@ -54,8 +55,13 @@ public class EnemyController : MonoBehaviour
     Vector2 EnemyStrafeDir;
     float TimerEnemyStrafe;
     
-    [SerializeField] float EnemyAtkInterv = 2.5f;
-    float TimerAtk;
+    [SerializeField] float AttackTime = 2.5f;
+    float EnemyTime2Attack;
+    
+    [SerializeField] float AttackShootRate = 0.15f;
+    [SerializeField] int EnemyAttackBurstAmount = 3;
+    float ShootBurstTimer;
+    int ShootBurstAmount;
     
     void Awake()
     {
@@ -112,6 +118,7 @@ public class EnemyController : MonoBehaviour
             case EnemyState.Appear: default: MoveAppear(); break;
             case EnemyState.Chase: MoveChase(); break;
             case EnemyState.Strafe: MoveStrafe(); break;
+            case EnemyState.Attack: MoveAttacking(); break;
         }
         
         _controller.Move(_moveVel *MoveGeneralFactor * Time.deltaTime);
@@ -126,14 +133,17 @@ public class EnemyController : MonoBehaviour
         // }
         
         Vector3 _raydir = EnemyTargetPos -transform.position;
-        Ray _targetray = new Ray(transform.position, _raydir.normalized *enemyStrafePlayerRange);
+        // Ray _targetray = new Ray(transform.position, _raydir.normalized *enemyStrafePlayerRange);
         
-        Gizmos.color = EnemyPlayerInSight ? Color.red : Color.orange;
-        Gizmos.DrawRay(_targetray);
+        Gizmos.color = Color.darkGray;
+        _groundCheckPos = transform.position +Vector3.down *_groundCheckYOffset;
+        Gizmos.DrawWireSphere(_groundCheckPos, 0.5f);
+        
+        // Gizmos.color = EnemyPlayerInSight ? Color.red : Color.orange;
+        // Gizmos.DrawRay(_targetray);
         
         Gizmos.color = Color.gray;
         Gizmos.DrawWireSphere(transform.position, enemyStrafePlayerRange);
-        Gizmos.color = Color.darkGray;
         Gizmos.DrawWireSphere(transform.position, enemyRetreatPlayerRange);
         // Handles.Label(transform.position, $"STATE {StateCurrent} \nTIME {StateTimer}");
     }
@@ -152,15 +162,15 @@ public class EnemyController : MonoBehaviour
         
         MoveDir = transform.forward;
         
-        if (EnemyTargetRange < enemyRetreatPlayerRange)
-            _mspd = -MoveGroundSpd;
+        // if (EnemyPlayerInSight && EnemyTargetRange < enemyRetreatPlayerRange)
+        //     _mspd = -MoveGroundSpd;
         
         _moveVel.x = MoveDir.x *_mspd;
         _moveVel.z = MoveDir.z *_mspd;
         
         MoveVelGrav();
         
-        Attack(0);
+        TriggerAttackState(0);
         
         if (EnemyPlayerInSight && EnemyPlayerInRange && StateTimer >= 0.5f)
             StateCurrent = EnemyState.Strafe;
@@ -184,7 +194,7 @@ public class EnemyController : MonoBehaviour
         EnemyStrafeDir = Vector2.Lerp(EnemyStrafeDir, Vector2.zero, 0.02f);
         MoveDir = (transform.forward *EnemyStrafeDir.y) + (transform.right *EnemyStrafeDir.x);
         
-        if (EnemyTargetRange < enemyRetreatPlayerRange)
+        if (EnemyPlayerInSight && EnemyTargetRange < enemyRetreatPlayerRange)
         {
             _mspd = -MoveGroundSpd;
             MoveDir = transform.forward;
@@ -195,7 +205,7 @@ public class EnemyController : MonoBehaviour
         
         MoveVelGrav();
         
-        Attack(-1.5f);
+        TriggerAttackState(-1.5f);
         
         if ((!EnemyPlayerInSight || !EnemyPlayerInRange) && StateTimer >= 0.5f)
             StateCurrent = EnemyState.Chase;
@@ -215,20 +225,61 @@ public class EnemyController : MonoBehaviour
         }
     }
     
+    void MoveAttacking()
+    {
+        if (StateIsNew)
+        {
+            ShootBurstTimer = 0.5f;
+            StateIsNew = !StateIsNew;
+            ShootBurstAmount = EnemyAttackBurstAmount;
+        }
+        
+        RotateToTarget();
+        
+        MoveDir = transform.forward;
+        
+        _moveVel.x = Mathf.Lerp(_moveVel.x, 0, 0.5f);
+        _moveVel.z = Mathf.Lerp(_moveVel.z, 0, 0.5f);
+        
+        MoveVelGrav();
+        
+        ShootBurstTimer -= Time.deltaTime;
+        if (ShootBurstTimer <= 0)
+        {
+            if (ShootBurstAmount > 0)
+            {
+                _sfx.PlayOneShot(_sfxShoot);
+                _weapon.Shoot();
+                
+                ShootBurstAmount --;
+                ShootBurstTimer = ShootBurstAmount == 0 ? 
+                    0.5f : AttackShootRate;
+            }
+            else
+            {
+                StateCurrent = EnemyState.Chase;
+            }
+        }
+        
+    }
+    
     // # # # # # # # # # # # # # # # # # # # # # # # # 
     // # # # # # # # # # # # # # # # # # # # # # # # # 
     #endregion
     
-    void Attack(float IntervAmount)
+    void TriggerAttackState(float intev)
     {
-        bool _canshoot = _aimState.TargetIsInSight();
-        TimerAtk = (!_canshoot && TimerAtk <= 0.9f) ? 0.9f : TimerAtk -Time.deltaTime;
         
-        if (TimerAtk <= 0)
+        if (_aimState.TargetIsInSight() || EnemyTime2Attack > 1)
+            EnemyTime2Attack -= Time.deltaTime;
+        else
+            EnemyTime2Attack = 1f;
+
+        if (EnemyTime2Attack <= 0)
         {
-            _sfx.PlayOneShot(_sfxShoot);
-            _weapon.Shoot();
-            TimerAtk = EnemyAtkInterv +Random.Range(1f, 1.5f) +IntervAmount;
+            StateCurrent = EnemyState.Attack;
+            StatePrev = EnemyState.NULL;
+            EnemyTime2Attack = AttackTime +Random.Range(-intev, intev);
         }
     }
 
@@ -245,15 +296,15 @@ public class EnemyController : MonoBehaviour
         ).normalized;
         
         // transform.rotation = Quaternion.LookRotation(_dir);
-        transform.rotation = Quaternion.RotateTowards(
-            transform.rotation, Quaternion.LookRotation(_dir), _navsmooth
-        );
+        if (_dir.sqrMagnitude > 0.0001f)
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation, Quaternion.LookRotation(_dir), _navsmooth);
     }
 
     bool IsGrounded()
     {
         _groundCheckPos = transform.position +Vector3.down *_groundCheckYOffset;
-        return Physics.CheckSphere(_groundCheckPos, _controller.radius, groundLayers);
+        return Physics.CheckSphere(_groundCheckPos, 0.5f, groundLayers);
     }
     
     void DoPathfinding()
