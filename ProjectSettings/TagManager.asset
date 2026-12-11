@@ -6,6 +6,7 @@ TagManager:
   tags:
   - FxTemporaire
   - Enemy
+  - AirMovementLimit
   layers:
   - Default
   - TransparentFX

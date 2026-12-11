@@ -2,6 +2,7 @@
 // #if UNITY_EDITOR
 //     using UnityEditor;
 // #endif
+using Unity.Cinemachine;
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
@@ -22,6 +23,9 @@ public class PlayerController : MonoBehaviour
     Weapon WeaponPrimary;
     [SerializeField] Weapon WeaponAbility;
     public int WeaponAbilityAmmo = 4;
+    int WeaponAbilityAmmoMax;
+    public float WeaponAbilityRechargeTime;
+    [HideInInspector] public float Time2RechargeAbility;
     
     PlayerAimState _aimController;
     Health _health;
@@ -38,18 +42,21 @@ public class PlayerController : MonoBehaviour
 
     CharacterController _controller;
     [SerializeField] Animator _animator;
+    CinemachineImpulseSource impulseSource;
     
     void Awake()
     {
         _controller = GetComponent<CharacterController>();
         WeaponPrimary = GetComponent<Weapon>();
         _health = GetComponent<Health>();
+        impulseSource = GetComponent<CinemachineImpulseSource>();
         
         if (_sfx == null)
             _sfx = GetComponent<AudioSource>();
         if (_animator == null)
             _animator = GetComponent<Animator>();
 
+        WeaponAbilityAmmoMax = WeaponAbilityAmmo;
     }
 
     void Update()
@@ -120,6 +127,7 @@ public class PlayerController : MonoBehaviour
                 WeaponPrimary.Shoot();
                 _sfx.PlayOneShot(_sfxShoot);
                 ShootAtkTimer = WeaponFireRate;
+                impulseSource.GenerateImpulse();
             }
         }
         
@@ -130,10 +138,21 @@ public class PlayerController : MonoBehaviour
             {
                 WeaponAbility.Shoot();
                 WeaponAbilityAmmo --;
+                Time2RechargeAbility = WeaponAbilityRechargeTime;
             }
         }
         
         ShootAtkTimer -= Time.deltaTime;
+        
+        if (Time2RechargeAbility > 0)
+        {
+            Time2RechargeAbility -= Time.deltaTime;
+        }
+        else if (WeaponAbilityAmmo < WeaponAbilityAmmoMax)
+        {
+            WeaponAbilityAmmo ++;
+            Time2RechargeAbility = WeaponAbilityRechargeTime;
+        }
     }
     
     #region ANIAMCIONES

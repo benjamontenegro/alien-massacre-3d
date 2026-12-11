@@ -63,6 +63,9 @@ public class EnemyUfoController : MonoBehaviour
     void Start()
     {
         EnemyTarget = GameStateHandler.PlayerCurrent.transform;
+        MovePosTargetLimits = GameObject.FindWithTag("AirMovementLimit").transform;
+        
+        SetNewTargetPos();
     }
 
     void Update()
@@ -85,10 +88,20 @@ public class EnemyUfoController : MonoBehaviour
         
         Controller.Move(_moveVel *MoveGeneralFactor * Time.deltaTime);
     }
-    
+
+    void OnDrawGizmosSelected()
+    {
+        Vector3 _limits = MovePosTargetLimits.localScale;
+        Gizmos.color = Color.pink;
+        Gizmos.DrawWireCube(MovePosTargetLimits.position, _limits);
+        
+        Gizmos.DrawWireSphere(MovePosTarget, 2f);
+        Gizmos.DrawSphere(MovePosTarget, 1f);
+    }
+
     #region METODOS #########################################################
     #endregion
-    
+
     void Move()
     {
         if (StateIsNew)
@@ -113,7 +126,7 @@ public class EnemyUfoController : MonoBehaviour
         
         _moveVel.x = Mathf.Lerp(_moveVel.x, toPosDir.x *BaseMoveSpd, 0.2f );
         _moveVel.z = Mathf.Lerp(_moveVel.z, toPosDir.z *BaseMoveSpd, 0.2f );
-        _moveVel.y = Mathf.Lerp(_moveVel.y, toPosDir.y *BaseMoveSpd /2f, 0.5f );
+        _moveVel.y = Mathf.Lerp(_moveVel.y, toPosDir.y *BaseMoveSpd, 0.2f );
         
         TriggerAttackState(2f);
     }
@@ -188,12 +201,13 @@ public class EnemyUfoController : MonoBehaviour
     
     void SetNewTargetPos()
     {
-        Vector3 _limits = MovePosTargetLimits.localScale /2f;
-        MovePosTarget = new Vector3(
-                Random.Range(-_limits.x, _limits.x),
-                Random.Range(-_limits.y, _limits.y),
-                Random.Range(-_limits.z, _limits.z)
-            ) +MovePosTargetLimits.position ;
+        Vector3 _newpos = new Vector3(
+            (Random.value -0.5f) * MovePosTargetLimits.localScale.x,
+            (Random.value -0.5f) * MovePosTargetLimits.localScale.y,
+            (Random.value -0.5f) * MovePosTargetLimits.localScale.z
+        );
+        
+        MovePosTarget =  MovePosTargetLimits.position + _newpos;
     }
         
     void RotateToTarget()

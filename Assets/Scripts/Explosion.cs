@@ -1,3 +1,4 @@
+using Unity.Cinemachine;
 using UnityEngine;
 
 public class Explosion : MonoBehaviour
@@ -15,7 +16,8 @@ public class Explosion : MonoBehaviour
     // public string bulTargetTag;
     public float bulLifeTimer = 1f;
     public bool bulLifeDieImmediatly = true;
-    
+    public CinemachineImpulseSource impulseSource;
+
     // bool ExplosionActive = true;
 
     // void Awake()
@@ -23,6 +25,11 @@ public class Explosion : MonoBehaviour
     //     _coll = GetComponent<SphereCollider>();
     //     // _sfx = GetComponent<AudioSource>();
     // }
+
+    void Start()
+    {
+        impulseSource.GenerateImpulse();
+    }
 
     void Update()
     {

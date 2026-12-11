@@ -15,6 +15,7 @@ public class GameSpawner : MonoBehaviour
     public static bool WaveActive {get; private set;}
     
     public GameObject[] EnemyToSpawn;
+    public GameObject FinalBossEnemySpawn;
     int EnemySpawnIndex;
     [HideInInspector] public List<GameObject> EnemiesActive;
     [SerializeField] int MaxEnemiesActive = 8;
@@ -33,6 +34,8 @@ public class GameSpawner : MonoBehaviour
     
     public float spawnTimer;
     [SerializeField] float spawnTimeInterval;
+    
+    [SerializeField] int AmountEnemiesPerWave = 50;
     
     public UnityEvent OnWaveStart;
     public UnityEvent OnWaveEnd;
@@ -86,7 +89,7 @@ public class GameSpawner : MonoBehaviour
         // Debug.Log((plate == waveTrigger));
         
         WaveIsActive = true;
-        WaveEnemiesLeft = 50 + Random.Range(10, 20);
+        WaveEnemiesLeft = AmountEnemiesPerWave + Random.Range(10, 20);
         OnWaveStart?.Invoke();
     }
     
@@ -151,28 +154,37 @@ public class GameSpawner : MonoBehaviour
         
         EnemySpawnIndex = Random.Range(0, EnemyToSpawn.Length);
         
+        GameObject _spawn = (WaveEnemiesLeft != 10) ? 
+            EnemyToSpawn[EnemySpawnIndex] : FinalBossEnemySpawn;
+        
         int i = 0;
         bool _checkcol = true;
         
-        while (_checkcol && (i < 5))
+        if (WaveEnemiesLeft != 10)
         {
-            spawnPosition.position = new Vector3(
-                Random.Range(-_limits.x, _limits.x),
-                spawnPosition.position.y,
-                Random.Range(-_limits.z, _limits.z)
-            );
-            
-            i += 1;
-            _checkcol = CheckCollisionToSpawnEnemy();
-            // Debug.Log(i + " " + spawnPosition.position + " " + _checkcol);
+            while (_checkcol && (i < 5))
+            {
+                spawnPosition.position = new Vector3(
+                    Random.Range(-_limits.x, _limits.x),
+                    spawnPosition.position.y,
+                    Random.Range(-_limits.z, _limits.z)
+                );
+                
+                i += 1;
+                _checkcol = CheckCollisionToSpawnEnemy();
+                // Debug.Log(i + " " + spawnPosition.position + " " + _checkcol);
+            }
+        }
+        else
+        {
+            spawnPosition.position = Vector3.up *13f;
         }
         
-        GameObject _enemy =  Instantiate(EnemyToSpawn[EnemySpawnIndex], 
+        GameObject _enemy =  Instantiate(_spawn, 
             spawnPosition.position, Quaternion.identity);
         
         EnemiesActive.Add(_enemy);
         Health.OnDeath += RemoveEnemy;
-        
     }
 
     public void RemoveEnemy(Health enemyhp) => EnemiesActive.Remove(enemyhp.gameObject);

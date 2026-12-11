@@ -12,12 +12,16 @@ public class UiCanvasHandler : MonoBehaviour
     [Header("SALUD Y ICONOS")]
     [SerializeField] TextMeshProUGUI UiHp;
     [SerializeField] TextMeshProUGUI UiGrenades;
+    [SerializeField] Image GrenadeCoold;
     [SerializeField] Image UiPlayerIcon;
     [SerializeField] Material IconPlayer, IconPlayerDead;
     [SerializeField] Image UiHealthBar;
     
     PlayerController Player; // PARA LA VIDA
     Health PlayerHp; // PARA LA VIDA
+    
+    [SerializeField] Canvas UiGameOverMenu;
+    
     
     void Start()
     {
@@ -28,6 +32,8 @@ public class UiCanvasHandler : MonoBehaviour
         
         if (Player != null)
             Player.TryGetComponent(out PlayerHp);
+        
+        UiGameOverMenu.enabled = false;
     }
     
     void Update()
@@ -55,6 +61,7 @@ public class UiCanvasHandler : MonoBehaviour
             UiPlayerIcon.material = IconPlayerDead;
             _uitext = "";
             UiHealthBar.fillAmount = 0;
+            UiGameOverMenu.enabled = true;
         }
         
         if (Player != null)
@@ -77,5 +84,6 @@ public class UiCanvasHandler : MonoBehaviour
         }
         
         UiGrenades.text = $"{Player.WeaponAbilityAmmo}";
+        GrenadeCoold.fillAmount =  1 - (Player.Time2RechargeAbility / Player.WeaponAbilityRechargeTime);
     }
 }
