@@ -14,9 +14,15 @@ public class PlayerController : MonoBehaviour
     [SerializeField] float GravSpd = 7f;
     [SerializeField] float YvelMax = -28f;
 
-    Vector3 _moveVel;
+    Vector3 MoveVel;
     
-    Weapon _weaponController;
+    [SerializeField] float WeaponFireRate = 0.12f;
+    float ShootAtkTimer;
+    
+    Weapon WeaponPrimary;
+    [SerializeField] Weapon WeaponAbility;
+    public int WeaponAbilityAmmo = 4;
+    
     PlayerAimState _aimController;
     Health _health;
     
@@ -36,7 +42,7 @@ public class PlayerController : MonoBehaviour
     void Awake()
     {
         _controller = GetComponent<CharacterController>();
-        _weaponController = GetComponent<Weapon>();
+        WeaponPrimary = GetComponent<Weapon>();
         _health = GetComponent<Health>();
         
         if (_sfx == null)
@@ -65,7 +71,7 @@ public class PlayerController : MonoBehaviour
             transform.position -transform.right /2);
 
         Gizmos.color = Color.indigo;
-        Gizmos.DrawRay(transform.position, _moveVel *1.5f);
+        Gizmos.DrawRay(transform.position, MoveVel *1.5f);
     }
 
     #region METODOS #################################
@@ -89,13 +95,13 @@ public class PlayerController : MonoBehaviour
 
         InputDir = (transform.forward * moveInput.y) + (transform.right *moveInput.x);
         
-        _moveVel.x = Mathf.MoveTowards(_moveVel.x, InputDir.x *MoveGroundSpd, MoveGroundAcc *_dt);
-        _moveVel.z = Mathf.MoveTowards(_moveVel.z, InputDir.z *MoveGroundSpd, MoveGroundAcc *_dt);
+        MoveVel.x = Mathf.MoveTowards(MoveVel.x, InputDir.x *MoveGroundSpd, MoveGroundAcc *_dt);
+        MoveVel.z = Mathf.MoveTowards(MoveVel.z, InputDir.z *MoveGroundSpd, MoveGroundAcc *_dt);
 
         // GRAVITY
-        _moveVel.y = _isGrounded ? 0f : Mathf.MoveTowards(_moveVel.y, YvelMax, GravSpd);
+        MoveVel.y = _isGrounded ? 0f : Mathf.MoveTowards(MoveVel.y, YvelMax, GravSpd);
 
-        _controller.Move(_moveVel *_dt);
+        _controller.Move(MoveVel *_dt);
     }
 
     bool IsGrounded()
@@ -106,12 +112,28 @@ public class PlayerController : MonoBehaviour
     
     void AttackMain()
     {
-        bool _atkinput = GameInputHandler.AttackWasPressed; 
+        bool _atkinput = GameInputHandler.AttackIsHeld; 
         if (_atkinput)
         {
-            _weaponController.Shoot();
-            _sfx.PlayOneShot(_sfxShoot);
+            if (ShootAtkTimer <= 0)
+            {
+                WeaponPrimary.Shoot();
+                _sfx.PlayOneShot(_sfxShoot);
+                ShootAtkTimer = WeaponFireRate;
+            }
         }
+        
+        bool _abilityinput = GameInputHandler.AbilityWasPressed;
+        if (_abilityinput)
+        {
+            if (WeaponAbilityAmmo > 0)
+            {
+                WeaponAbility.Shoot();
+                WeaponAbilityAmmo --;
+            }
+        }
+        
+        ShootAtkTimer -= Time.deltaTime;
     }
     
     #region ANIAMCIONES

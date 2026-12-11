@@ -10,7 +10,7 @@ public class Weapon : MonoBehaviour
     
     [SerializeField] Transform AtkShootOrigin;
     float AtkShootMaxRange = 100f;
-    IAimState _AimState;
+    [SerializeField] IAimState AimState;
     
     public float WeaponDamage = 7.5f;
     public LayerMask CollideLayer;
@@ -25,7 +25,8 @@ public class Weapon : MonoBehaviour
     
     void Awake()
     {
-        _AimState = GetComponent<IAimState>();
+        if (AimState == null)
+            AimState = GetComponent<IAimState>();
     }
     
     public void Shoot()
@@ -78,7 +79,7 @@ public class Weapon : MonoBehaviour
         
     }
 
-    Vector3 GetAtkDirection() => _AimState.GetAimingDirection();
+    Vector3 GetAtkDirection() => AimState.GetAimingDirection();
 
     IEnumerator SpawnTrail(TrailRenderer trail, bool hitdid, Vector3 hitpoint, Vector3 hitnorm)
     {

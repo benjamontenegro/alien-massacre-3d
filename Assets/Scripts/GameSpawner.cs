@@ -14,7 +14,8 @@ public class GameSpawner : MonoBehaviour
     
     public static bool WaveActive {get; private set;}
     
-    public GameObject EnemyToSpawn;
+    public GameObject[] EnemyToSpawn;
+    int EnemySpawnIndex;
     [HideInInspector] public List<GameObject> EnemiesActive;
     [SerializeField] int MaxEnemiesActive = 8;
     public TriggerActivatePlate waveTrigger;
@@ -148,6 +149,8 @@ public class GameSpawner : MonoBehaviour
     {
         Vector3 _limits = spawnPositionLimit.localScale /2f;
         
+        EnemySpawnIndex = Random.Range(0, EnemyToSpawn.Length);
+        
         int i = 0;
         bool _checkcol = true;
         
@@ -164,7 +167,7 @@ public class GameSpawner : MonoBehaviour
             // Debug.Log(i + " " + spawnPosition.position + " " + _checkcol);
         }
         
-        GameObject _enemy =  Instantiate(EnemyToSpawn, 
+        GameObject _enemy =  Instantiate(EnemyToSpawn[EnemySpawnIndex], 
             spawnPosition.position, Quaternion.identity);
         
         EnemiesActive.Add(_enemy);

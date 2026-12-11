@@ -2,7 +2,8 @@ using UnityEngine;
 
 public class BomberAimState : MonoBehaviour, IAimState
 {
-    Transform AimTarget;
+    [SerializeField] Transform AimTarget;
+    [SerializeField] bool AimTargetKeepNull = false;
     Vector3 AimTargetPos;
     [SerializeField] Transform AimStartPos;
     
@@ -13,10 +14,12 @@ public class BomberAimState : MonoBehaviour, IAimState
     
     [SerializeField] float bulletFixedSpd = 10f;
     [SerializeField] float bulletGrav = 10f;
+    [SerializeField] bool bulletShotHigh = true;
     
     void Start()
     {
-        AimTarget = GameStateHandler.PlayerCurrent.transform;
+        if (!AimTargetKeepNull && AimTarget == null)
+            AimTarget = GameStateHandler.PlayerCurrent.transform;
     }
     
     void Update()
@@ -45,6 +48,7 @@ public class BomberAimState : MonoBehaviour, IAimState
             AimTargetPos,
             bulletFixedSpd,
             bulletGrav,
+            bulletShotHigh,
             out Vector3 dir, out float incl
         );
         
@@ -57,7 +61,8 @@ public class BomberAimState : MonoBehaviour, IAimState
         Vector3 origin, 
         Vector3 targetpos, 
         float vel, 
-        float grav, 
+        float grav,
+        bool highangle,
         out Vector3 aimdirection, 
         out float aiminclination)
     {
@@ -86,7 +91,7 @@ public class BomberAimState : MonoBehaviour, IAimState
         float discr = v4 - grav * (grav * x * x + 2f * y * v2);
 
         float r = discr < 0f ? 0f : Mathf.Sqrt(discr);
-        float num = v2 + r;
+        float num =  highangle ? (v2 + r) : (v2 - r);
         float angRad = Mathf.Atan(num / (grav * x));
         
         aiminclination = angRad * Mathf.Rad2Deg;

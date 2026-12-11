@@ -11,10 +11,10 @@ public class UiCanvasHandler : MonoBehaviour
     
     [Header("SALUD Y ICONOS")]
     [SerializeField] TextMeshProUGUI UiHp;
+    [SerializeField] TextMeshProUGUI UiGrenades;
     [SerializeField] Image UiPlayerIcon;
     [SerializeField] Material IconPlayer, IconPlayerDead;
     [SerializeField] Image UiHealthBar;
-    
     
     PlayerController Player; // PARA LA VIDA
     Health PlayerHp; // PARA LA VIDA
@@ -34,6 +34,7 @@ public class UiCanvasHandler : MonoBehaviour
     {
         SetMousePosOnScreen();
         HandleUiHp();
+        HandleUiInfo();
     }
     
     void SetMousePosOnScreen()
@@ -65,5 +66,16 @@ public class UiCanvasHandler : MonoBehaviour
         }
         
         UiHp.text = _uitext;
+    }
+    
+    void HandleUiInfo()
+    {
+        if (!GameStateHandler.PlayerExists)
+        {
+            UiGrenades.text = "";
+            return;
+        }
+        
+        UiGrenades.text = $"{Player.WeaponAbilityAmmo}";
     }
 }

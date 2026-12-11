@@ -12,10 +12,15 @@ public class GameInputHandler : MonoBehaviour
     public static bool AttackIsHeld;
     public static bool AttackWasPressed;
     
+    public static bool AbilityIsHeld;
+    public static bool AbilityWasPressed;
+    
     // Aqui van mas inputs..
 
     InputAction _moveAction;
     InputAction _AttackAction;
+    InputAction _AbilityAction;
+    
     InputAction _lookInputAction;
     InputAction _lookSideInputAction;
 
@@ -26,8 +31,10 @@ public class GameInputHandler : MonoBehaviour
     {
         _input = new GameInput();
         _moveAction = _input.Player.Move;
-        _lookInputAction = _input.Player.Look;
         _AttackAction = _input.Player.PrimaryAttack;
+        _AbilityAction = _input.Player.Ability;
+        
+        _lookInputAction = _input.Player.Look;
         _lookSideInputAction = _input.Player.ScreenLook;
         //...
     }
@@ -55,8 +62,12 @@ public class GameInputHandler : MonoBehaviour
         Movement        = _moveAction.ReadValue<Vector2>();
         MouseAxis       = _lookInputAction.ReadValue<Vector2>();
         LookAxis        = _lookSideInputAction.ReadValue<float>();
+        
         AttackIsHeld    = _AttackAction.IsPressed();
         AttackWasPressed = _AttackAction.WasPressedThisFrame();
+        
+        AbilityIsHeld   = _AbilityAction.IsPressed();
+        AbilityWasPressed = _AbilityAction.WasPressedThisFrame();
         
         //...
     }
