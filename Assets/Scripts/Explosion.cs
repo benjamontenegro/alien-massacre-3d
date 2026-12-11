@@ -35,7 +35,7 @@ public class Explosion : MonoBehaviour
             Collider coll = _collisions[i];
             
             DealDamage(coll);
-            Debug.Log($"enemy {coll.gameObject.name}");
+            // Debug.Log($"enemy {coll.gameObject.name}");
         }
         
         // Debug.Log($"EXPLOSIONAO ({_collisions.Length})");

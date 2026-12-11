@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class Projectile : MonoBehaviour
 {
-    [HideInInspector] public Vector3 moveDir = Vector3.forward;
+    public Vector3 moveDir;
     public float moveSpd;
     public float moveSpdRand = 0f;
     Vector3 moveDirectionFinal;
@@ -25,6 +25,7 @@ public class Projectile : MonoBehaviour
     [SerializeField] GameObject SpawnDead;
     
     [SerializeField] ParticleSystem FxDie;
+    [SerializeField] Transform FxProjectileAimModel;
     
     Rigidbody _body;
     
@@ -56,17 +57,12 @@ public class Projectile : MonoBehaviour
         
         if (_collided)
         {
-            // Physics.SphereCast(transform.position, moveColDetectRadius, 
-            //     transform.forward, out RaycastHit _hit, 0f, TargetLayer);
-            // _hit.collider.gameObject.GetComponent<Health>().TakeDamage(bulDamage);
-                        
+            
             Collider _coll = GetCollision(Physics.OverlapSphere(transform.position, 
                 moveColDetectRadius, TargetLayer));
                 
             if (_coll != null)
                 _coll.gameObject.GetComponent<Health>().TakeDamage(bulDamage);
-            
-            // Debug.Log(_hit.collider.gameObject.name + " " + _hit.collider.gameObject.tag);
             
             Die();
         }
@@ -75,6 +71,50 @@ public class Projectile : MonoBehaviour
             _velocity.y += gravSpdMax, gravSpd *Time.fixedDeltaTime);
         
         _body.MovePosition(_body.position + _velocity *Time.fixedDeltaTime);
+        
+        if (FxProjectileAimModel != null)
+            TurnModelToDirection(_velocity);
+    }
+    
+    void Update()
+    {
+        bulLifeTimer -= Time.deltaTime;
+        if (bulLifeTimer <= 0)
+            Die();
+    }
+    
+    void OnDrawGizmos()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, moveColDetectRadius);
+    }
+    
+    #region METOOS ##################################
+    #endregion
+    
+    void TurnModelToDirection(Vector3 vel)
+    {
+        Vector3 _dir = vel.normalized;
+        // Vector3 _currentangle = FxProjectileAimModel.forward;
+        
+        FxProjectileAimModel.rotation = Quaternion.LookRotation(_dir);
+    }
+
+    public Vector3 GetVelocity() => _velocity;
+
+    void Die()
+    {
+        if (_sfxDie != null)
+            AudioSource.PlayClipAtPoint(_sfxDie, transform.position);
+        Instantiate(FxDie, transform.position, Quaternion.identity);
+        
+        if (SpawnDead != null)
+        {
+            GameObject _spawn = Instantiate(SpawnDead, 
+                transform.position, Quaternion.identity);
+        }
+        
+        Destroy(gameObject);
     }
     
     Collider GetCollision(Collider[] hitlist)
@@ -96,36 +136,5 @@ public class Projectile : MonoBehaviour
         }
         
         return _hitclose;
-    }
-    
-    void Update()
-    {
-        bulLifeTimer -= Time.deltaTime;
-        if (bulLifeTimer <= 0)
-            Die();
-    }
-    
-    void OnDrawGizmos()
-    {
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position, moveColDetectRadius);
-    }
-    
-    #region METOOS ##################################
-    #endregion
-    
-    void Die()
-    {
-        if (_sfxDie != null)
-            AudioSource.PlayClipAtPoint(_sfxDie, transform.position);
-        Instantiate(FxDie, transform.position, Quaternion.identity);
-        
-        if (SpawnDead != null)
-        {
-            GameObject _spawn = Instantiate(SpawnDead, 
-                transform.position, Quaternion.identity);
-        }
-        
-        Destroy(gameObject);
     }
 }

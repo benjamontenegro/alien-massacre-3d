@@ -169,7 +169,7 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 0.5
+      scalar: 1
       minScalar: 5
       maxCurve:
         serializedVersion: 2
@@ -988,48 +988,21 @@ ParticleSystem:
         - serializedVersion: 3
           time: 0
           value: 1
-          inSlope: 5.096492
-          outSlope: 5.096492
+          inSlope: 0
+          outSlope: 0
           tangentMode: 0
           weightedMode: 0
-          inWeight: 0.33333334
-          outWeight: 0.48560837
-        - serializedVersion: 3
-          time: 0.09924205
-          value: 0.8974003
-          inSlope: -10.705979
-          outSlope: -10.705979
-          tangentMode: 0
-          weightedMode: 0
-          inWeight: 0.33333334
-          outWeight: 1
-        - serializedVersion: 3
-          time: 0.112834916
-          value: 0.8477296
-          inSlope: 0.5985121
-          outSlope: 0.5985121
-          tangentMode: 0
-          weightedMode: 0
-          inWeight: 1
-          outWeight: 0.18932162
-        - serializedVersion: 3
-          time: 0.8373432
-          value: 0.5557902
-          inSlope: -2.7887764
-          outSlope: -2.7887764
-          tangentMode: 0
-          weightedMode: 0
-          inWeight: 0.243976
-          outWeight: 0.9444474
+          inWeight: 0
+          outWeight: 0
         - serializedVersion: 3
           time: 1
-          value: 0.021057129
-          inSlope: -3.036386
-          outSlope: -3.036386
+          value: 0
+          inSlope: -2
+          outSlope: -2
           tangentMode: 0
           weightedMode: 0
-          inWeight: 1
-          outWeight: 0.33333334
+          inWeight: 0
+          outWeight: 0
         m_PreInfinity: 2
         m_PostInfinity: 1
         m_RotationOrder: 4
@@ -4809,7 +4782,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c99f930f7fa8edf4891e8d54eaf03ab7, type: 2}
+  - {fileID: 2100000, guid: 8f77134100186a646bfc30c6ee68b8b5, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

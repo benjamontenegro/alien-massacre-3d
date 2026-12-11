@@ -6,7 +6,7 @@ using UnityEngine.AI;
 
 public class EnemyController : MonoBehaviour
 {
-    enum EnemyState {Appear, Chase, Strafe}
+    enum EnemyState {Appear, Chase, Strafe, Attack}
     
     [SerializeField] float MoveGeneralFactor = 10f;
     [SerializeField] float MoveGroundSpd = 0.5f;
@@ -31,11 +31,6 @@ public class EnemyController : MonoBehaviour
     [SerializeField] AudioSource _sfx;
     [SerializeField] AudioClip _sfxShoot;
     
-    float EntHp;
-    public float GetEnemyHp() => EntHp;
-    float EntHpMax = 100f;
-    float TimerEntNoDmg;
-    
     float StateTimer;
     EnemyState StateCurrent;
     EnemyState StatePrev;
@@ -52,6 +47,7 @@ public class EnemyController : MonoBehaviour
     bool EnemyPlayerInSight;
     bool EnemyPlayerInRange;
     [SerializeField] float enemyDetectPlayerRange = 4f;
+    [SerializeField] float enemyRetreatPlayerRange = 0.5f;
     [SerializeField] LayerMask EnemySightTargetLayer;
     
     Vector2 EnemyStrafeDir;
@@ -80,8 +76,6 @@ public class EnemyController : MonoBehaviour
         EnemyTarget = GameStateHandler.PlayerCurrent.transform;
         if (EnemyTarget != null)
             EnemyTargetLayer = 1 << EnemyTarget.gameObject.layer;
-        
-        EntHp = EntHpMax;
         // Debug.Log($"TIENE JUGADOR?? {EnemyTarget}");
     }
     
@@ -95,6 +89,7 @@ public class EnemyController : MonoBehaviour
             bool _sight = Physics.Raycast(
                 transform.position, EnemyTargetPos -transform.position,
                 out RaycastHit _hit, EnemySightTargetLayer); 
+            
             EnemyPlayerInSight = _sight && _hit.collider.CompareTag("Player"); 
             // REVISAR SI ENTRE EL JUGADOR Y ESTO HAY UN OBSTACULO
             
@@ -103,17 +98,17 @@ public class EnemyController : MonoBehaviour
             // ESTA CERCA DE EL?
         }
         
-        if (TimerEnemyTargetPath < 0 && !EnemyPlayerInSight)
+        // PATHFINDEAR CUANDO NO ENCUENTRA A SU OBJETIVO
+        TimerEnemyTargetPath -= Time.deltaTime;
+        
+        if (!EnemyPlayerInSight && TimerEnemyTargetPath < 0)
         {
             _navHelper.Warp(transform.position);
             _navHelper.SetDestination(EnemyTargetPos);
-            
-            // Debug.Log("NAV MESH SET DEST CALLED");
             TimerEnemyTargetPath = EnemyTargetPathInterv;
         }
-        else
-            TimerEnemyTargetPath -= Time.deltaTime;
         
+        // ESTADO/COMPORTAMIENTO
         ManageStateMachine();
         switch (StateCurrent)
         {
@@ -123,10 +118,9 @@ public class EnemyController : MonoBehaviour
         }
         
         _controller.Move(_moveVel *MoveGeneralFactor * Time.deltaTime);
-        TimerEntNoDmg += Time.deltaTime;   
     }
     
-    void OnDrawGizmos()
+    void OnDrawGizmosSelected()
     {
         // Gizmos.color = Color.yellow;
         // for (int i = 0; i < _navHelper.path.corners.Length - 1; i++)
