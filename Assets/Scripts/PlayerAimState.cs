@@ -87,7 +87,18 @@ public class PlayerAimState : MonoBehaviour, IAimState
         //     Screen.width /2, Screen.height/2);
         // Ray aimRayCheck = Camera.main.ScreenPointToRay(ScreenCenter);
         // Gizmos.DrawRay(aimRayCheck);
-        Gizmos.DrawSphere(AimPos.position, 0.1f);
+        
+        Gizmos.color = Color.blue;
+        Gizmos.DrawWireSphere(AimPos.position, 0.5f);
+        Gizmos.DrawLine(
+            AimPos.position +Vector3.right *0.5f, 
+            AimPos.position -Vector3.right *0.5f);
+        Gizmos.DrawLine(
+            AimPos.position +Vector3.up *0.5f, 
+            AimPos.position -Vector3.up *0.5f);
+        Gizmos.DrawLine(
+            AimPos.position +Vector3.forward *0.5f, 
+            AimPos.position -Vector3.forward *0.5f);
         
         // Gizmos.color = Color.yellow;
         // Gizmos.DrawRay(transform.position, _normray *_r *2f);

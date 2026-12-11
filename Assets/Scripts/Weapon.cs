@@ -9,7 +9,7 @@ public class Weapon : MonoBehaviour
     enum ProjectileMode { Hitscan, Projectile }
     
     [SerializeField] Transform AtkShootOrigin;
-    float AtkShootMaxRange = float.MaxValue;
+    float AtkShootMaxRange = 100f;
     IAimState _AimState;
     
     public float WeaponDamage = 7.5f;
@@ -49,12 +49,15 @@ public class Weapon : MonoBehaviour
                     {
                         _hitenemy.collider.GetComponent<Health>().TakeDamage(WeaponDamage);
                     }           
-                    
-                    TrailRenderer trail = Instantiate(FxBulletTrail, 
-                        AtkShootOrigin.position, Quaternion.identity);
-                        
-                    StartCoroutine(SpawnTrail(trail, _hit));
                 }
+                
+                TrailRenderer trail = Instantiate(FxBulletTrail, 
+                    AtkShootOrigin.position, Quaternion.identity);
+                
+                StartCoroutine(SpawnTrail(trail, _collided,
+                    _collided ? _hit.point : _dir *AtkShootMaxRange,
+                    _collided ? _hit.normal : _dir.normalized));
+                
             break;
             case ProjectileMode.Projectile: 
                 Instantiate(FxMuzzleFlash, AtkShootOrigin.position, Quaternion.LookRotation(_dir));
@@ -75,23 +78,29 @@ public class Weapon : MonoBehaviour
         
     }
 
-    Vector3 GetAtkDirection() => _AimState.AimingDirection;
+    Vector3 GetAtkDirection() => _AimState.GetAimingDirection();
 
-    IEnumerator SpawnTrail(TrailRenderer trail, RaycastHit hit)
+    IEnumerator SpawnTrail(TrailRenderer trail, bool hitdid, Vector3 hitpoint, Vector3 hitnorm)
     {
         float time = 0;
         Vector3 _origin = trail.transform.position;
         
         while (time < 1)
         {
-            trail.transform.position = Vector3.Lerp(_origin, hit.point, time);
+            trail.transform.position = Vector3.Lerp(_origin, hitpoint, time);
             time += Time.deltaTime /trail.time;
             
             yield return null;
         }
         
-        trail.transform.position = hit.point;
-        Instantiate(FxHitBullet, hit.point, Quaternion.LookRotation(hit.normal));
+        trail.transform.position = hitpoint;
+        if (hitdid)
+            Instantiate(FxHitBullet, hitpoint, Quaternion.LookRotation(hitnorm));
+        
         Destroy(trail.gameObject, trail.time);
     }
+    
+    // PSEUDO INTENTO DE OVERLOAD
+    // IEnumerator SpawnTrail(TrailRenderer trail, Vector3 hitpoint, Vector3 hitnorm) => 
+    //     SpawnTrail(trail, true, hitpoint, hitnorm);
 }
